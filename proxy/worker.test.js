@@ -1,0 +1,196 @@
+// SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import assert from "node:assert/strict";
+import { afterEach, test } from "node:test";
+
+import worker from "./worker.js";
+
+const DIGEST = `sha256:${"a".repeat(64)}`;
+const BLOB = "https://blobs.example/attestations/1.json.sn?sig=abc";
+
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+// stubFetch replaces fetch with handler and returns the calls it received.
+function stubFetch(handler) {
+  const calls = [];
+  globalThis.fetch = async (input, init = {}) => {
+    const call = { url: String(input), headers: new Headers(init.headers) };
+    calls.push(call);
+    return handler(call);
+  };
+  return calls;
+}
+
+function get(path, { env, origin, method = "GET" } = {}) {
+  const headers = origin ? { Origin: origin } : {};
+  return worker.fetch(new Request(`https://proxy.example${path}`, { method, headers }), env);
+}
+
+function listing(...attestations) {
+  return Response.json({ attestations });
+}
+
+test("attestations: resolves bundle urls and keeps inline bundles", async () => {
+  const calls = stubFetch(({ url }) =>
+    url === BLOB
+      ? new Response(new Uint8Array([1, 2, 3]))
+      : listing(
+          { repository_id: 7, initiator: "github", bundle: null, bundle_url: BLOB },
+          { repository_id: 7, initiator: "user", bundle: { mediaType: "x" }, bundle_url: BLOB },
+        ),
+  );
+
+  const res = await get(`/attestations/acme/widget/${DIGEST}`);
+
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.deepEqual(await res.json(), {
+    attestations: [
+      { repository_id: 7, initiator: "github", bundle: null, bundle_snappy: "AQID" },
+      { repository_id: 7, initiator: "user", bundle: { mediaType: "x" } },
+    ],
+  });
+  assert.equal(calls.length, 2);
+  assert.equal(
+    calls[0].url,
+    `https://api.github.com/repos/acme/widget/attestations/${DIGEST}?per_page=30`,
+  );
+});
+
+test("attestations: token goes to the API and not to the bundle host", async () => {
+  const calls = stubFetch(({ url }) =>
+    url === BLOB ? new Response("x") : listing({ bundle: null, bundle_url: BLOB }),
+  );
+
+  await get(`/attestations/acme/widget/${DIGEST}`, { env: { GITHUB_TOKEN: "s3cret" } });
+
+  assert.equal(calls[0].headers.get("Authorization"), "Bearer s3cret");
+  assert.equal(calls[1].headers.get("Authorization"), null);
+});
+
+test("attestations: forwards predicate_type", async () => {
+  const calls = stubFetch(() => listing());
+
+  await get(`/attestations/acme/widget/${DIGEST}?predicate_type=https://example.com/p/v1`);
+
+  assert.equal(
+    new URL(calls[0].url).searchParams.get("predicate_type"),
+    "https://example.com/p/v1",
+  );
+});
+
+test("attestations: rejects a malformed digest without calling upstream", async () => {
+  const calls = stubFetch(() => listing());
+
+  const res = await get("/attestations/acme/widget/sha256:abc");
+
+  assert.equal(res.status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("attestations: refuses a non-https bundle url", async () => {
+  stubFetch(() => listing({ bundle: null, bundle_url: "http://blobs.example/1" }));
+
+  const res = await get(`/attestations/acme/widget/${DIGEST}`);
+
+  assert.equal(res.status, 502);
+});
+
+test("upstream errors: 404 passes through, others become 502", async () => {
+  stubFetch(() => new Response("nope", { status: 404 }));
+  assert.equal((await get(`/attestations/acme/widget/${DIGEST}`)).status, 404);
+
+  stubFetch(() => new Response("limited", { status: 403 }));
+  const res = await get(`/attestations/acme/widget/${DIGEST}`);
+  assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), { error: "upstream responded 403" });
+
+  stubFetch(() => {
+    throw new TypeError("network down");
+  });
+  assert.equal((await get(`/attestations/acme/widget/${DIGEST}`)).status, 502);
+});
+
+test("release: streams the asset as an opaque download", async () => {
+  const calls = stubFetch(
+    () =>
+      new Response("<html>", {
+        headers: { "Content-Type": "text/html", "Content-Length": "6" },
+      }),
+  );
+
+  const res = await get("/release/acme/widget/release/v1.2.3/results.intoto.jsonl");
+
+  assert.equal(res.status, 200);
+  assert.equal(await res.text(), "<html>");
+  assert.equal(res.headers.get("Content-Type"), "application/octet-stream");
+  assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(
+    calls[0].url,
+    "https://github.com/acme/widget/releases/download/release/v1.2.3/results.intoto.jsonl",
+  );
+});
+
+test("release: refuses assets that are too large or of unknown size", async () => {
+  stubFetch(() => new Response("x", { headers: { "Content-Length": String(6 * 1024 * 1024) } }));
+  assert.equal((await get("/release/acme/widget/v1/big.bin")).status, 413);
+
+  stubFetch(() => new Response("x"));
+  assert.equal((await get("/release/acme/widget/v1/unknown.bin")).status, 413);
+});
+
+test("rejects names that could reshape the upstream path", async () => {
+  const calls = stubFetch(() => listing());
+
+  for (const path of [
+    `/attestations/acme%2Fother/widget/${DIGEST}`,
+    `/attestations/acme/wid%3Fget/${DIGEST}`,
+    "/release/acme/widget/v1/a%2Fb",
+    "/release/acme/widget/%2E%2E%2Fx/asset",
+    "/release/acme/widget/v1/%zz",
+  ]) {
+    const res = await get(path);
+    assert.ok([400, 404].includes(res.status), `${path} -> ${res.status}`);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("ALLOWED_REPOS limits which repositories are proxied", async () => {
+  const env = { ALLOWED_REPOS: "acme/widget, PolicyLabs/*" };
+  const calls = stubFetch(() => listing());
+
+  assert.equal((await get(`/attestations/acme/widget/${DIGEST}`, { env })).status, 200);
+  assert.equal((await get(`/attestations/policylabs/any/${DIGEST}`, { env })).status, 200);
+  assert.equal((await get(`/attestations/acme/other/${DIGEST}`, { env })).status, 403);
+  assert.equal(calls.length, 2);
+});
+
+test("ALLOWED_ORIGINS echoes a listed origin and omits the header otherwise", async () => {
+  const env = { ALLOWED_ORIGINS: "https://policylabs.github.io" };
+  stubFetch(() => listing());
+  const path = `/attestations/acme/widget/${DIGEST}`;
+
+  const ok = await get(path, { env, origin: "https://policylabs.github.io" });
+  assert.equal(ok.headers.get("Access-Control-Allow-Origin"), "https://policylabs.github.io");
+  assert.equal(ok.headers.get("Vary"), "Origin");
+
+  const other = await get(path, { env, origin: "https://evil.example" });
+  assert.equal(other.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("methods and unknown routes", async () => {
+  const calls = stubFetch(() => listing());
+
+  const preflight = await get("/anything", { method: "OPTIONS" });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get("Access-Control-Allow-Origin"), "*");
+
+  assert.equal((await get(`/attestations/acme/widget/${DIGEST}`, { method: "POST" })).status, 405);
+  assert.equal((await get("/")).status, 404);
+  assert.equal((await get("/attestations/acme/widget")).status, 404);
+  assert.equal(calls.length, 0);
+});
