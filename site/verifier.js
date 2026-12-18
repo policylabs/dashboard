@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Loads the verifier, the WebAssembly module built from ../verifier, and
-// runs it. The module is large, so it is fetched once, when first asked
+// runs it: it checks signatures and reads framework definitions. The module is large, so it is fetched once, when first asked
 // for, and never before the report is on the page.
 
 const MODULE_URL = "verifier.wasm";
@@ -20,17 +20,33 @@ let loading = null;
 //
 // It rejects when the verifier cannot be loaded, or when the text is not
 // an attestation.
-export async function verify(text) {
+export function verify(text) {
+  return call("verifyAttestation", text);
+}
+
+// frameworkNames fetches the definition of a framework from where it is
+// published and resolves to what it calls the framework and its parts:
+//
+//   { title, description, profiles: [{ id, title }], classes: [{ id, title }], changed }
+//
+// It takes the digests a report gives of the definition, by algorithm:
+// changed is set when what is published is no longer that definition. It
+// rejects when the module cannot be loaded or the definition read.
+export function frameworkNames(uri, digests) {
+  return call("loadFramework", uri, JSON.stringify(digests ?? {}));
+}
+
+// call runs a function of the module on strings and parses its answer.
+async function call(name, ...args) {
   loading ??= load();
-  let run;
   try {
-    run = await loading;
+    await loading;
   } catch (err) {
     loading = null; // let a later call try again
     throw new Error(`the verifier could not be loaded: ${err.message}`);
   }
   try {
-    return JSON.parse(await run(text));
+    return JSON.parse(await globalThis[name](...args));
   } catch (err) {
     // The module rejects with a string.
     throw err instanceof Error ? err : new Error(String(err));
@@ -54,13 +70,13 @@ async function load() {
   go.run(instance);
 
   const deadline = Date.now() + START_TIMEOUT_MS;
-  while (typeof globalThis.verifyAttestation !== "function") {
+  // The last function the program defines.
+  while (typeof globalThis.loadFramework !== "function") {
     if (Date.now() > deadline) {
       throw new Error("the verifier did not start");
     }
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
-  return globalThis.verifyAttestation;
 }
 
 // script loads a classic script: Go's runtime for WebAssembly is one.

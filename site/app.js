@@ -7,13 +7,13 @@
 // The report is data from elsewhere: everything read from it goes into
 // the page as text, never as markup.
 
-import { TONES, groupNote, subjectName, summarize, tally, verdict } from "./report.js";
+import { TONES, about, groupNote, named, subjectName, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
 import { downloadURL, evidenceURL, fetchURL, label, parse, query, repository, resultsURL } from "./source.js";
 import { bundles, jsonl, latestReport } from "./store.js";
-import { verify } from "./verifier.js";
+import { frameworkNames, verify } from "./verifier.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {
@@ -44,7 +44,8 @@ async function load() {
 
   // The report goes on the page first: the verifier is slow to arrive
   // and what it concludes is shown when it does.
-  const showGuidance = render(summarize(statementOf(parseJSON(text))), { source, text, others }, signature);
+  const view = summarize(statementOf(parseJSON(text)));
+  const showGuidance = render(view, { source, text, others }, signature);
 
   // Neither waits for the other: the guidance is a fetch away, the
   // verifier much further.
@@ -55,7 +56,35 @@ async function load() {
     ),
     // Without the results the page says how things are, not what to do.
     loadGuidance(source).then(showGuidance, () => {}),
+    // Without the definition the parts of the framework keep their ids.
+    loadNames(view).then(
+      (names) => names && showNames(named(view, names), names.changed),
+      () => {},
+    ),
   ]);
+}
+
+// loadNames fetches the definition of the framework of a report and
+// returns its names, or null when the report does not say where it is.
+async function loadNames(view) {
+  const { uri, digest } = view.framework.definition;
+  return uri ? frameworkNames(uri, digest) : null;
+}
+
+// showNames puts the names of the framework where its ids were.
+function showNames(view, changed) {
+  main.querySelector(".verdict-text h2").textContent = verdict(view).text;
+  main.querySelector(".about").textContent = about(view);
+  for (const group of view.groups) {
+    const heading = document.getElementById(`group-${group.id}`);
+    if (heading && group.title) {
+      heading.textContent = group.title;
+    }
+  }
+  if (changed) {
+    // The names are of the definition as it is now.
+    document.getElementById("provenance").append(" · the framework definition has changed since the check");
+  }
 }
 
 // loadGuidance fetches the results the report was drawn from and returns
@@ -281,11 +310,7 @@ function hero(view, source, signature) {
         h("div", { class: "verdict-meter" }, meter(counts), legend(counts)),
         signature,
       ),
-      h(
-        "p",
-        { class: "about" },
-        `The ${view.framework.title} is a public checklist of security practices. Each result below is drawn from evidence about the project, published as attestations and checked against a policy.`,
-      ),
+      h("p", { class: "about" }, about(view)),
     ),
   );
 }
@@ -333,7 +358,7 @@ function map(view, tiles, select, panel) {
     return h(
       "div",
       { class: "group" },
-      h("div", { class: "group-name" }, h("h3", {}, group.id || "Other"), cells.length > 0 && h("p", {}, groupNote(group))),
+      h("div", { class: "group-name" }, h("h3", { id: `group-${group.id}` }, group.id || "Other"), cells.length > 0 && h("p", {}, groupNote(group))),
       h(
         "div",
         { class: "group-tiles" },

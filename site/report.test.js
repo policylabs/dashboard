@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { PREDICATE_TYPE, groupNote, subjectName, summarize, tally, verdict } from "./report.js";
+import { PREDICATE_TYPE, about, groupNote, named, subjectName, summarize, tally, verdict } from "./report.js";
 
 const sample = JSON.parse(readFileSync(new URL("./sample/report.intoto.json", import.meta.url)));
 
@@ -155,4 +155,43 @@ test("subjectName: what is not a commit, and what has no name", () => {
   assert.equal(subjectName(file, "example-org/widget").name, "example-org/widget");
   assert.deepEqual(subjectName({ name: "", digest: `sha1:${"0".repeat(40)}` }), { name: "sha1:000000000000…", detail: "" });
   assert.deepEqual(subjectName({ name: "", digest: "" }), { name: "Unnamed subject", detail: "" });
+});
+
+test("summarize keeps where the definition of the framework is", () => {
+  const view = summarize({
+    predicateType: PREDICATE_TYPE,
+    predicate: { framework: { id: "fw", definition: { uri: "https://example.com/fw.yaml", digest: { sha256: "ab" } } } },
+  });
+  assert.deepEqual(view.framework.definition, { uri: "https://example.com/fw.yaml", digest: { sha256: "ab" } });
+
+  // The sample was checked against a copy on disk: it names none.
+  assert.deepEqual(summarize(sample).framework.definition, { uri: "", digest: {} });
+});
+
+test("named gives the parts of the framework the names of its definition", () => {
+  const view = summarize(sample);
+  const got = named(view, {
+    title: "Open Source Project\nSecurity Baseline",
+    description: "A set of security controls\nfor open source projects",
+    profiles: [{ id: "maturity-1", title: "Maturity Level 1" }, { id: "maturity-2", title: "Maturity Level 2" }],
+    classes: [{ id: "AC", title: "Access Control" }, { id: "BR", title: "Build and Release\n" }],
+  });
+
+  assert.equal(got.framework.title, "Open Source Project Security Baseline");
+  assert.equal(verdict(got).text, "Does not yet meet the Open Source Project Security Baseline, Maturity Level 1");
+  assert.deepEqual(got.groups.slice(0, 3).map((g) => [g.id, g.title]), [["AC", "Access Control"], ["BR", "Build and Release"], ["DO", ""]]);
+  assert.match(about(got), /^A set of security controls for open source projects\. Each result below/);
+  // The view it was made from is as it was.
+  assert.equal(view.groups[0].title, undefined);
+  assert.equal(got.groups[0].requirements, view.groups[0].requirements);
+});
+
+test("named: a definition that names nothing changes nothing", () => {
+  const view = summarize(sample);
+  const got = named(view, {});
+
+  assert.equal(got.framework.title, view.framework.title);
+  assert.equal(verdict(got).text, verdict(view).text);
+  assert.equal(about(got), about(view));
+  assert.match(about(view), /^The Open Source Project Security Baseline is a public checklist/);
 });

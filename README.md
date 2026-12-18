@@ -56,6 +56,21 @@ report of the attestation store, which keeps the results by the same
 digest. Nothing says where the results of a report at an address or in a
 release are, so those show none.
 
+## The names of the framework
+
+A report names the level it checked and the areas of the framework by
+their ids alone (`maturity-1`, `AC`). It also says where the definition of
+the framework is published, and its digest. The page fetches the
+definition from there and shows the names it gives: the title of the
+level, the titles of the areas and what the framework says it is.
+
+The definition has to be one document at an https address that browsers
+may read from other sites, as `raw.githubusercontent.com` is: a gemara
+control catalog, or an OSCAL catalog or profile. When it is not, or the
+report names none, the ids stay. When what is published is no longer what
+the digest says, the names are shown and the footer says the definition
+changed since the check.
+
 ## For auditors
 
 The footer hands over the report attestation as it was loaded. For a
@@ -90,6 +105,10 @@ tells who signed it, with [policylabs/signer](https://github.com/policylabs/sign
 It is compiled to WebAssembly for the page to run in the browser, so what
 is shown as signed was verified by the reader and not by a server. The
 dashboard is a viewer: it accepts any signer and shows who it is.
+
+The module also reads framework definitions, with
+[policylabs/compliance](https://github.com/policylabs/compliance), for the
+names the page shows.
 
 ```
 make wasm    # build site/verifier.wasm, with the wasm_exec.js it needs

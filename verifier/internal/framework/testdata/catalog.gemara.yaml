@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+title: |
+  Test Framework
+metadata:
+  id: test-framework
+  type: ControlCatalog
+  gemara-version: "1.2.0"
+  version: v2026.01
+  description: |
+    A framework to test the importer with.
+  author:
+    id: tests
+    name: Test Authors
+    type: Human
+  applicability-groups:
+    - id: maturity-1
+      title: Maturity Level 1
+      description: for any project
+    - id: maturity-2
+      title: Maturity Level 2
+      description: for projects with users
+  mapping-references:
+    - id: GUIDE
+      title: |
+        A Guide
+      version: "2024"
+      url: https://example.com/guide
+      description: |
+        A document the controls are mapped to.
+    - id: THREATS
+      title: Threat Catalog
+      version: v1
+groups:
+  - id: AC
+    title: Access Control
+    description: |
+      Who may do what.
+controls:
+  - id: TEST-AC-01
+    title: |
+      Use MFA
+    objective: |
+      Reduce the risk of account compromise.
+    group: AC
+    guidelines:
+      - reference-id: GUIDE
+        remarks: |
+          The guide asks for the same.
+        entries:
+          - reference-id: G-1
+          - reference-id: G-2
+    threats:
+      - reference-id: THREATS
+        entries:
+          - reference-id: T-9
+    assessment-requirements:
+      - id: TEST-AC-01.01
+        text: |
+          The system MUST require MFA.
+        applicability:
+          - maturity-1
+          - maturity-2
+        recommendation: |
+          Turn it on.
+      - id: TEST-AC-01.02
+        text: The system MUST NOT accept SMS.
+        applicability:
+          - maturity-2
+        state: Retired
+        replaced-by:
+          reference-id: test-framework
+          entry-id: TEST-AC-01.01
+  - id: TEST-AC-02
+    title: Old control
+    objective: Not asked any more.
+    group: AC
+    state: Retired
+    replaced-by:
+      reference-id: test-framework
+      entry-id: TEST-AC-01
+    assessment-requirements:
+      - id: TEST-AC-02.01
+        text: Something.
+        applicability: []

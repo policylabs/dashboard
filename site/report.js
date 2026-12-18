@@ -73,7 +73,12 @@ export function summarize(statement) {
       id: report.framework?.id ?? "",
       title: report.framework?.title ?? report.framework?.id ?? "",
       version: report.framework?.version ?? "",
+      description: "",
+      // Where the definition the subject was checked against is
+      // published, and its digests by algorithm.
+      definition: { uri: report.framework?.definition?.uri ?? "", digest: report.framework?.definition?.digest ?? {} },
     },
+    profileTitle: "",
     profile: report.profile ?? "",
     status: report.status ?? "",
     timeChecked: time && !Number.isNaN(time.getTime()) ? time : null,
@@ -197,9 +202,39 @@ function clean(text) {
   return (text ?? "").split(/\s+/).filter(Boolean).join(" ");
 }
 
+// named returns a view with the names the definition of the framework
+// gives its parts: { title, description, profiles, classes }, the last two
+// as [{ id, title }]. A report names the profile and the classes by their
+// ids alone. What the definition does not name keeps its id.
+export function named(view, names) {
+  const title = (list, id) => clean((list ?? []).find((n) => n.id === id)?.title);
+  return {
+    ...view,
+    framework: {
+      ...view.framework,
+      title: clean(names.title) || view.framework.title,
+      description: clean(names.description),
+    },
+    profileTitle: title(names.profiles, view.profile),
+    groups: view.groups.map((group) => ({ ...group, title: title(names.classes, group.id) })),
+  };
+}
+
+// about says what the framework is, in its own words when they are known,
+// and where the results come from.
+export function about(view) {
+  const what = view.framework.description
+    ? /[.!?]$/.test(view.framework.description)
+      ? view.framework.description
+      : `${view.framework.description}.`
+    : `The ${view.framework.title} is a public checklist of security practices.`;
+  return `${what} Each result below is drawn from evidence about the project, published as attestations and checked against a policy.`;
+}
+
 // verdict says in a sentence how the check ended.
 export function verdict(view) {
-  const name = view.profile ? `${view.framework.title}, ${view.profile}` : view.framework.title;
+  const profile = view.profileTitle || view.profile;
+  const name = profile ? `${view.framework.title}, ${profile}` : view.framework.title;
   switch (view.status) {
     case "PASS":
       return { tone: "ok", text: `Meets the ${name}` };
