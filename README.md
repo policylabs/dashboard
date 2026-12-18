@@ -59,3 +59,10 @@ make serve   # build and serve the site on localhost:8000
 ```
 
 The built module is not committed: it is some 44 MB, 9 MB compressed.
+
+## Deployment
+
+The `site` workflow tests and lints every part of the repository and builds
+the verifier, on pull requests and on main. On main it then publishes
+`site/` to GitHub Pages. The repository's Pages source has to be set to
+"GitHub Actions" for the deployment to be accepted.
