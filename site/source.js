@@ -1,0 +1,133 @@
+// SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+// Where the page loads its report from. The address of the page says it,
+// so a link to the page is a link to a report:
+//
+//   (nothing)                              the sample that ships with the site
+//   ?url=URL                               an attestation at an https URL that
+//                                          lets other sites read it
+//   ?repo=OWNER/REPO&release=TAG&asset=FILE
+//                                          a file attached to a GitHub release,
+//                                          fetched through the proxy
+//
+// Nothing here touches the DOM or the network, so it runs under node for
+// the tests.
+
+const SAMPLE_URL = "sample/report.intoto.json";
+
+const NAME = /^[\w.-]+$/;
+const REF_SEGMENT = /^[\w.+~@-]+$/;
+
+// parse reads the source of the report from the query of the page's
+// address. It throws when the query names a source it cannot be.
+export function parse(search) {
+  const params = new URLSearchParams(search);
+
+  if (params.has("url")) {
+    return { kind: "url", url: checkedURL(params.get("url")) };
+  }
+
+  if (params.has("repo") || params.has("release") || params.has("asset")) {
+    const [owner, repo, ...rest] = (params.get("repo") ?? "").split("/");
+    const tag = params.get("release") ?? "";
+    const asset = params.get("asset") ?? "";
+    if (rest.length > 0 || !isName(owner) || !isName(repo)) {
+      throw new Error("the link names no repository, as owner/name");
+    }
+    if (tag === "" || !tag.split("/").every(isRefSegment)) {
+      throw new Error("the link names no release");
+    }
+    if (!isRefSegment(asset)) {
+      throw new Error("the link names no file of the release");
+    }
+    return { kind: "release", owner, repo, tag, asset };
+  }
+
+  return { kind: "sample" };
+}
+
+// checkedURL returns the URL when the page may fetch a report from it:
+// over https, or from this machine when developing.
+function checkedURL(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("the link has no valid address for the report");
+  }
+  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  if (url.protocol !== "https:" && !(local && url.protocol === "http:")) {
+    throw new Error("the report has to be at an https address");
+  }
+  return url.href;
+}
+
+function isName(s) {
+  return typeof s === "string" && NAME.test(s) && s !== "." && s !== "..";
+}
+
+function isRefSegment(s) {
+  return REF_SEGMENT.test(s) && s !== "." && s !== "..";
+}
+
+// fetchURL returns the address to fetch the report of a source from.
+// proxy is the address of the CORS proxy, empty when the site has none:
+// a source that needs it then cannot be loaded, and this throws.
+export function fetchURL(source, proxy) {
+  switch (source.kind) {
+    case "url":
+      return source.url;
+    case "release": {
+      if (!proxy) {
+        throw new Error("this copy of the dashboard has no proxy to read GitHub releases through");
+      }
+      return `${proxy.replace(/\/+$/, "")}/release/${releasePath(source)}`;
+    }
+    default:
+      return SAMPLE_URL;
+  }
+}
+
+// downloadURL returns the address a reader gets the attestation from: the
+// original, not the proxy's copy.
+export function downloadURL(source) {
+  switch (source.kind) {
+    case "url":
+      return source.url;
+    case "release":
+      return `https://github.com/${source.owner}/${source.repo}/releases/download/${[...source.tag.split("/"), source.asset].map(encodeURIComponent).join("/")}`;
+    default:
+      return SAMPLE_URL;
+  }
+}
+
+function releasePath(source) {
+  return [source.owner, source.repo, ...source.tag.split("/"), source.asset].map(encodeURIComponent).join("/");
+}
+
+// query returns the query that makes the page load the source, in one
+// spelling whatever the link it was read from looked like. It is empty
+// for the sample.
+export function query(source) {
+  switch (source.kind) {
+    case "url":
+      return `?${new URLSearchParams({ url: source.url })}`;
+    case "release":
+      return `?${new URLSearchParams({ repo: `${source.owner}/${source.repo}`, release: source.tag, asset: source.asset })}`;
+    default:
+      return "";
+  }
+}
+
+// label says where the report comes from, for a reader.
+export function label(source) {
+  switch (source.kind) {
+    case "url":
+      return source.url;
+    case "release":
+      return `${source.asset}, in release ${source.tag} of ${source.owner}/${source.repo} on GitHub`;
+    default:
+      return "the sample that ships with the dashboard";
+  }
+}

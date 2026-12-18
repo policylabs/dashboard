@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Renders a compliance report on the page and checks its signature. For
-// now the report is the sample that ships with the site.
+// Renders a compliance report on the page and checks its signature. The
+// address of the page says which report: see source.js.
 //
 // The report is data from elsewhere: everything read from it goes into
 // the page as text, never as markup.
 
 import { TONES, groupNote, summarize, tally, verdict } from "./report.js";
+import { PROXY_URL } from "./config.js";
 import { describe, statementOf } from "./signature.js";
+import { downloadURL, fetchURL, label, parse, query } from "./source.js";
 import { verify } from "./verifier.js";
-
-const REPORT_URL = "sample/report.intoto.json";
 
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {
@@ -28,18 +28,85 @@ load().catch((err) => {
 });
 
 async function load() {
-  const res = await fetch(REPORT_URL);
-  if (!res.ok) {
-    throw new Error(`fetching it answered ${res.status}`);
-  }
-  const text = await res.text();
+  const source = parse(location.search);
+  const text = await fetchReport(fetchURL(source, PROXY_URL));
   const signature = h("div", { class: "signature", "aria-live": "polite" });
   showSignature(signature, null);
 
   // The report goes on the page first: the verifier is slow to arrive
   // and what it concludes is shown when it does.
-  render(summarize(statementOf(JSON.parse(text))), signature);
+  render(summarize(statementOf(parseJSON(text))), source, signature);
   showSignature(signature, await verify(text).catch((err) => err));
+}
+
+async function fetchReport(url) {
+  let res;
+  try {
+    res = await fetch(url);
+  } catch {
+    // The browser does not say why: most often the address does not let
+    // other sites read it.
+    throw new Error("its address could not be read from this page");
+  }
+  if (!res.ok) {
+    throw new Error(res.status === 404 ? "there is nothing at its address" : `fetching it answered ${res.status}`);
+  }
+  return res.text();
+}
+
+function parseJSON(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error("what is at its address is not an attestation");
+  }
+}
+
+// shareLink returns the address of this page for the report it shows.
+function shareLink(source) {
+  return new URL(query(source), location.origin + location.pathname).href;
+}
+
+// copyButton returns a button that copies the link to the report.
+function copyButton(source) {
+  const text = h("span", {}, "Copy link");
+  const button = h(
+    "button",
+    { type: "button", class: "copy" },
+    linkIcon(),
+    text,
+  );
+  let reset;
+  button.addEventListener("click", async () => {
+    const link = shareLink(source);
+    try {
+      await navigator.clipboard.writeText(link);
+      text.textContent = "Link copied";
+    } catch {
+      // No clipboard for this page: hand the link over to copy by hand.
+      window.prompt("Copy the link to this report", link);
+      return;
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => {
+      text.textContent = "Copy link";
+    }, 2000);
+  });
+  return button;
+}
+
+function linkIcon() {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of ["M6.5 9.5l3-3", "M7 4.5l1-1a3 3 0 014.5 4.5l-1 1", "M9 11.5l-1 1A3 3 0 013.5 8l1-1"]) {
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
 }
 
 // showSignature says in the element what is known of the signature.
@@ -60,7 +127,7 @@ function showSignature(el, result) {
   );
 }
 
-function render(view, signature) {
+function render(view, source, signature) {
   const all = view.groups.flatMap((g) => g.requirements);
   // Open on what most needs a look: the first requirement not met, then
   // the first that is anything but met.
@@ -75,15 +142,15 @@ function render(view, signature) {
     panel.replaceChildren(...detail(requirement));
   };
 
-  main.replaceChildren(hero(view, signature), map(view, tiles, select, panel));
+  main.replaceChildren(hero(view, source, signature), map(view, tiles, select, panel));
   if (first) {
     select(first);
   }
-  footer(view);
+  footer(view, source);
   document.title = `${subjectName(view)} · Compliance report · PolicyLabs`;
 }
 
-function hero(view, signature) {
+function hero(view, source, signature) {
   const { tone, text } = verdict(view);
   const { counts } = view;
   const meta = [subjectDetail(view), view.timeChecked && `checked ${formatDate(view.timeChecked)}`];
@@ -97,9 +164,14 @@ function hero(view, signature) {
       h(
         "div",
         { class: "title" },
-        h("p", { class: "eyebrow" }, "Security compliance report"),
-        h("h1", {}, subjectName(view)),
-        h("p", { class: "meta" }, meta.filter(Boolean).join(" · ")),
+        h(
+          "div",
+          { class: "title-text" },
+          h("p", { class: "eyebrow" }, "Security compliance report"),
+          h("h1", {}, subjectName(view)),
+          h("p", { class: "meta" }, meta.filter(Boolean).join(" · ")),
+        ),
+        copyButton(source),
       ),
       h(
         "div",
@@ -254,13 +326,14 @@ function block(title, paragraphs) {
   return h("div", { class: "block" }, h("h3", {}, title), ...paragraphs.map((p) => h("p", {}, p)));
 }
 
-function footer(view) {
+function footer(view, source) {
   const parts = [
+    `Loaded from ${label(source)}`,
     view.checker.id && `Checked by ${[view.checker.id, view.checker.version].filter(Boolean).join(" ")}`,
     view.framework.id && `framework ${[view.framework.id, view.framework.version].filter(Boolean).join(" ")}`,
   ];
   document.getElementById("provenance").textContent = parts.filter(Boolean).join(" · ");
-  document.getElementById("download").href = REPORT_URL;
+  document.getElementById("download").href = downloadURL(source);
   document.getElementById("evidence").hidden = false;
 }
 

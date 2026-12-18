@@ -24,9 +24,27 @@ says that the signature was not checked.
 Each of `site/` and `proxy/` runs its tests with `npm test`. They use
 node's own test runner: there is nothing to install.
 
+## Links to reports
+
+The address of the page says which report it shows, so a link to the page
+is a link to a report. The "Copy link" button of a report gives its link.
+
+| Address | Report |
+| --- | --- |
+| `/` | The sample that ships with the site. |
+| `/?url=URL` | The attestation at an https URL that lets other sites read it, as `raw.githubusercontent.com` does. |
+| `/?repo=OWNER/REPO&release=TAG&asset=FILE` | A file attached to a GitHub release, read through the proxy. |
+
+GitHub serves release files without CORS headers, so those go through the
+proxy: its address is `PROXY_URL` in `site/config.js`, empty until one is
+deployed.
+
+The attestation is a sigstore bundle, a DSSE envelope or a bare in-toto
+statement whose predicate is a compliance report.
+
 ## The sample report
 
-Until the dashboard fetches reports, it shows the one in `site/sample/`.
+With no report in its address, the page shows the one in `site/sample/`.
 The project in it is made up, the report is real: `report.intoto.json` is
 what `ampel compliance check` wrote for the results in
 `results.intoto.json`, against maturity level 1 of the
