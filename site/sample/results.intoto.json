@@ -686,7 +686,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.",
+          "description": "The project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.",
           "assertMode": "AND",
           "controls": [
             {
@@ -747,7 +747,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the project documentation MUST include an explanation of the contribution process.",
+          "description": "The project documentation MUST include an explanation of the contribution process, or clearly state that public contributions are not accepted",
           "assertMode": "AND",
           "controls": [
             {
@@ -808,7 +808,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the license for the source code MUST meet the OSI Open Source Definition or the FSF Free Software Definition.",
+          "description": "The license for the source code MUST meet the OSI Open Source Definition or the FSF Free Software Definition.",
           "assertMode": "AND",
           "controls": [
             {
@@ -869,7 +869,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the license for the released software assets MUST meet the OSI Open Source Definition or the FSF Free Software Definition.",
+          "description": "The license for the released software assets MUST meet the OSI Open Source Definition or the FSF Free Software Definition.",
           "assertMode": "AND",
           "controls": [
             {
@@ -930,7 +930,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the license for the source code MUST be maintained in the corresponding repository's LICENSE file, COPYING file, LICENSES/ directory, or LICENSE/ directory.",
+          "description": "The license for the source code MUST be maintained in the corresponding repository's LICENSE file, COPYING file, LICENSES/ directory, or LICENSE/ directory.",
           "assertMode": "AND",
           "controls": [
             {
@@ -991,7 +991,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the license for the released software assets MUST be included in the released source code, or in a LICENSE file, COPYING file, or LICENSE/ directory alongside the corresponding release assets.",
+          "description": "The license for the released software assets MUST be included in the released source code, or in a LICENSE file, COPYING file, or LICENSE/ directory alongside the corresponding release assets.",
           "assertMode": "AND",
           "controls": [
             {
@@ -1052,7 +1052,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the project's source code repository MUST be publicly readable at a static URL.",
+          "description": "The project's source code repository MUST be publicly readable at a static URL.",
           "assertMode": "AND",
           "controls": [
             {
@@ -1235,7 +1235,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the version control system MUST NOT contain unreviewable binary artifacts.",
+          "description": "The version control system MUST NOT contain unreviewable binary artifacts.",
           "assertMode": "AND",
           "controls": [
             {
@@ -1287,7 +1287,7 @@
         ],
         "meta": {
           "runtime": "cel@v0",
-          "description": "While active, the project documentation MUST contain security contacts.",
+          "description": "The project documentation MUST contain security contacts.",
           "assertMode": "AND",
           "controls": [
             {

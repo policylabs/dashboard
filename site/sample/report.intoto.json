@@ -11,13 +11,71 @@
   "predicate": {
     "checker": {
       "id": "https://carabiner.dev/ampel@v1",
-      "version": "v1.5.1-0.20261217044652-7dfd02a3033b+dirty"
+      "version": "v1.5.1-0.20261218021213-bf4d2ef24c95+dirty"
     },
-    "timeChecked": "2026-12-18T00:16:34.781486844Z",
+    "timeChecked": "2026-12-18T02:18:04.779188659Z",
     "framework": {
       "id": "osps-baseline",
       "title": "Open Source Project Security Baseline",
-      "definition": {}
+      "definition": {
+        "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/"
+      },
+      "imports": [
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-AC.yaml",
+          "digest": {
+            "sha256": "882c7959492ad4a886ac07065fd12bec846fc160c72fbd56415a4d8b27f268d7"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-BR.yaml",
+          "digest": {
+            "sha256": "b4517ddec4b3beffc3f0858e2233c9619a8d76d0f1ed39a3f1e93414a6109ef7"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-DO.yaml",
+          "digest": {
+            "sha256": "8df8c67c5f89896678d787e66486d36c0c2b91663bbfbc6669249601f8a62b7e"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-GV.yaml",
+          "digest": {
+            "sha256": "b784bfce2fce821d06018cf16a9c97b449fb1edae70654dd57b2623d07640bf7"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-LE.yaml",
+          "digest": {
+            "sha256": "8bb0f5b196e2bd8a1c5f5ffb31b2ad392c19691ebb0ca1cefd7298889b8b6a9f"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-QA.yaml",
+          "digest": {
+            "sha256": "45cb66e92cb50711f2f3d9ef45c2fc39b815bca09b7a8b468adc300309f21940"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-SA.yaml",
+          "digest": {
+            "sha256": "fd3dc78e6b8784868ad52c3cd42eb856fe6289dc01b61ad562b091cb268a18df"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/OSPS-VM.yaml",
+          "digest": {
+            "sha256": "a78fd8a665689ff804a5eecdb77e2925f834c97b723aec9b8f42aa77f789f9d5"
+          }
+        },
+        {
+          "uri": "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/metadata.yaml",
+          "digest": {
+            "sha256": "3496b6734ed5d74cecf1e91917a2eda00f701cd83e3ddced6de6aa3e79d19776"
+          }
+        }
+      ]
     },
     "profile": "maturity-1",
     "status": "FAIL",
@@ -56,8 +114,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -99,8 +157,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -142,8 +200,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -180,8 +238,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -241,8 +299,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -279,8 +337,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -314,8 +372,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -380,8 +438,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -415,8 +473,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -497,8 +555,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -545,8 +603,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -588,8 +646,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -680,12 +738,12 @@
           {
             "id": "OSPS-GV-01.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST include a list of\nproject members with access to sensitive resources."
+            "text": "The project documentation MUST include a list of project members with \naccess to sensitive resources."
           },
           {
             "id": "OSPS-GV-01.02",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST include descriptions of\nthe roles and responsibilities for members of the project."
+            "text": "The project documentation MUST include descriptions of the roles and \nresponsibilities for members of the project"
           }
         ],
         "class": "GV"
@@ -729,8 +787,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -738,7 +796,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the project MUST have one or more mechanisms for public\ndiscussions about proposed changes and usage obstacles."
+            "text": "The project MUST have one or more mechanisms for public\ndiscussions about proposed changes and usage obstacles."
           }
         ],
         "class": "GV"
@@ -782,8 +840,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -791,12 +849,12 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the project documentation MUST include an explanation\nof the contribution process."
+            "text": "The project documentation MUST include an explanation of the \ncontribution process, or clearly state that public contributions are not accepted"
           },
           {
             "id": "OSPS-GV-03.02",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST include a guide for code\ncontributors that includes requirements for acceptable contributions."
+            "text": "The project documentation MUST include a guide for code\ncontributors that includes requirements for acceptable contributions."
           }
         ],
         "class": "GV"
@@ -809,7 +867,7 @@
           {
             "id": "OSPS-GV-04.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST have a policy that code\ncollaborators are reviewed prior to granting escalated permissions to\nsensitive resources."
+            "text": "The project documentation MUST have a policy that code\ncollaborators are reviewed prior to granting escalated permissions to\nsensitive resources."
           }
         ],
         "class": "GV"
@@ -822,7 +880,7 @@
           {
             "id": "OSPS-LE-01.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the version control system MUST require all code\ncontributors to assert that they are legally authorized to make the\nassociated contributions on every commit."
+            "text": "The version control system MUST require all code\ncontributors to assert that they are legally authorized to make the\nassociated contributions on every commit."
           }
         ],
         "class": "LE"
@@ -866,8 +924,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -875,7 +933,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the license for the source code MUST meet the OSI Open\nSource Definition or the FSF Free Software Definition."
+            "text": "The license for the source code MUST meet the OSI Open\nSource Definition or the FSF Free Software Definition."
           },
           {
             "id": "OSPS-LE-02.02",
@@ -911,8 +969,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -920,7 +978,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the license for the released software assets MUST meet\nthe OSI Open Source Definition or the FSF Free Software Definition."
+            "text": "The license for the released software assets MUST meet\nthe OSI Open Source Definition or the FSF Free Software Definition."
           }
         ],
         "class": "LE"
@@ -964,8 +1022,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -973,7 +1031,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the license for the source code MUST be maintained in\nthe corresponding repository's LICENSE file, COPYING file,\nLICENSES/ directory, or LICENSE/ directory."
+            "text": "The license for the source code MUST be maintained in\nthe corresponding repository's LICENSE file, COPYING file,\nLICENSES/ directory, or LICENSE/ directory."
           },
           {
             "id": "OSPS-LE-03.02",
@@ -1009,8 +1067,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -1018,7 +1076,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the license for the released software assets MUST be\nincluded in the released source code, or in a LICENSE file, COPYING\nfile, or LICENSE/ directory alongside the corresponding release\nassets."
+            "text": "The license for the released software assets MUST be\nincluded in the released source code, or in a LICENSE file, COPYING\nfile, or LICENSE/ directory alongside the corresponding release\nassets."
           }
         ],
         "class": "LE"
@@ -1062,8 +1120,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -1071,7 +1129,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the project's source code repository MUST be publicly\nreadable at a static URL."
+            "text": "The project's source code repository MUST be publicly\nreadable at a static URL."
           },
           {
             "id": "OSPS-QA-01.02",
@@ -1107,8 +1165,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -1191,8 +1249,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -1218,7 +1276,7 @@
           {
             "id": "OSPS-QA-05.01",
             "status": "NOT_EVALUATED",
-            "text": "While active, the version control system MUST NOT contain generated\nexecutable artifacts."
+            "text": "The version control system MUST NOT contain generated\nexecutable artifacts."
           },
           {
             "id": "OSPS-QA-05.02",
@@ -1254,8 +1312,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -1263,7 +1321,7 @@
                 "time": "2026-12-14T09:30:00Z"
               }
             ],
-            "text": "While active, the version control system MUST NOT contain unreviewable\nbinary artifacts."
+            "text": "The version control system MUST NOT contain unreviewable\nbinary artifacts."
           }
         ],
         "class": "QA"
@@ -1281,12 +1339,12 @@
           {
             "id": "OSPS-QA-06.02",
             "status": "NOT_APPLICABLE",
-            "text": "While active, project's documentation MUST clearly document when and\nhow tests are run."
+            "text": "The project documentation MUST clearly document when and\nhow tests are run."
           },
           {
             "id": "OSPS-QA-06.03",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project's documentation MUST include a policy that\nall major changes to the software produced by the project should add\nor update tests of the functionality in an automated test suite."
+            "text": "The project documentation MUST include a policy that\nall major changes to the software produced by the project should add\nor update tests of the functionality in an automated test suite."
           }
         ],
         "class": "QA"
@@ -1356,7 +1414,7 @@
           {
             "id": "OSPS-VM-01.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST\ninclude a policy for coordinated vulnerability disclosure (CVD), with a clear\ntimeframe for response."
+            "text": "The project documentation MUST\ninclude a policy for coordinated vulnerability disclosure (CVD), with a clear\ntimeframe for response."
           }
         ],
         "class": "VM"
@@ -1390,8 +1448,8 @@
                 "source": {
                   "attestation": {
                     "digest": {
-                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
-                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                      "sha256": "dfe437f03c2c9af579e37eb99668e74935ca449953972532b12029d6a7e09be4",
+                      "sha512": "f127a4076c4b9755c9186ac3fead8aac6675288d88752003968618036f8bce7c2abcd2801f910e15ab17c99caf3ce7dc09875403f4c9d6d8975b0332fa3aed9e"
                     }
                   },
                   "predicateType": "https://carabiner.dev/ampel/resultset/v0"
@@ -1402,7 +1460,7 @@
                 ]
               }
             ],
-            "text": "While active, the project documentation MUST contain\nsecurity contacts."
+            "text": "The project documentation MUST contain\nsecurity contacts."
           }
         ],
         "class": "VM"
@@ -1415,7 +1473,7 @@
           {
             "id": "OSPS-VM-03.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST\nprovide a means for private vulnerability reporting directly to\nthe security contacts within the project."
+            "text": "The project documentation MUST\nprovide a means for private vulnerability reporting directly to\nthe security contacts within the project."
           }
         ],
         "class": "VM"
@@ -1428,12 +1486,12 @@
           {
             "id": "OSPS-VM-04.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST\npublicly publish data about discovered vulnerabilities."
+            "text": "The project documentation MUST\npublicly publish data about discovered vulnerabilities."
           },
           {
             "id": "OSPS-VM-04.02",
             "status": "NOT_APPLICABLE",
-            "text": "While active, any vulnerabilities in the\nsoftware components not affecting the project MUST be accounted for\nin a VEX document, augmenting the vulnerability report with\nnon-exploitability details."
+            "text": "Any vulnerabilities in the\nsoftware components not affecting the project MUST be accounted for\nin a VEX document, augmenting the vulnerability report with\nnon-exploitability details."
           }
         ],
         "class": "VM"
@@ -1446,17 +1504,17 @@
           {
             "id": "OSPS-VM-05.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST include a policy that\ndefines a threshold for remediation of SCA findings related to\nvulnerabilities and licenses."
+            "text": "The project documentation MUST include a policy that\ndefines a threshold for remediation of SCA findings related to\nvulnerabilities and licenses."
           },
           {
             "id": "OSPS-VM-05.02",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST include a policy to\naddress SCA violations prior to any release."
+            "text": "The project documentation MUST include a policy to\naddress SCA violations prior to any release."
           },
           {
             "id": "OSPS-VM-05.03",
             "status": "NOT_APPLICABLE",
-            "text": "While active, all changes to the project's codebase MUST be\nautomatically evaluated against a documented policy for malicious\ndependencies and known vulnerabilities in dependencies, then blocked\nin the event of violations, except when declared and suppressed as\nnon-exploitable."
+            "text": "All changes to the project's codebase MUST be\nautomatically evaluated against a documented policy for malicious\ndependencies and known vulnerabilities in dependencies, then blocked\nin the event of violations, except when declared and suppressed as\nnon-exploitable."
           }
         ],
         "class": "VM"
@@ -1469,12 +1527,12 @@
           {
             "id": "OSPS-VM-06.01",
             "status": "NOT_APPLICABLE",
-            "text": "While active, the project documentation MUST include a policy that\ndefines a threshold for remediation of SAST findings."
+            "text": "The project documentation MUST include a policy that\ndefines a threshold for remediation of SAST findings."
           },
           {
             "id": "OSPS-VM-06.02",
             "status": "NOT_APPLICABLE",
-            "text": "While active, all changes to the project's codebase MUST be\nautomatically evaluated against a documented policy for security\nweaknesses and blocked in the event of violations except when declared\nand suppressed as non-exploitable."
+            "text": "All changes to the project's codebase MUST be\nautomatically evaluated against a documented policy for security\nweaknesses and blocked in the event of violations except when declared\nand suppressed as non-exploitable."
           }
         ],
         "class": "VM"

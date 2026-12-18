@@ -89,8 +89,9 @@ With no report in its address, the page shows the one in `site/sample/`.
 The project in it is made up, the report is real: `report.intoto.json` is
 what `ampel compliance check` wrote for the results in
 `results.intoto.json`, against maturity level 1 of the
-[OSPS Baseline](https://github.com/ossf/security-baseline). To make both
-again, with the Baseline's `OSPS-*.yaml` and `metadata.yaml` files in a
+[OSPS Baseline](https://github.com/ossf/security-baseline), as it is at
+its `v2026.08.28` tag. To make both again, with the `OSPS-*.yaml` and
+`metadata.yaml` files of the `baseline/` directory of that tag in a
 directory of their own:
 
 ```
@@ -99,8 +100,12 @@ hack/sample-results.py FRAMEWORK_DIR site/sample/results.intoto.json
 ampel compliance check --format report --exit-code=false \
     --subject sha1:9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1 \
     --framework-id OSPS --profile maturity-1 \
+    --framework-uri https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/ \
     FRAMEWORK_DIR site/sample/results.intoto.json > site/sample/report.intoto.json
 ```
+
+The report says where the Baseline is published, so the page fetches its
+files from there for [the names of the framework](#the-names-of-the-framework).
 
 ## The verifier
 

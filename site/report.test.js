@@ -177,8 +177,13 @@ test("summarize keeps where the definition of the framework is", () => {
     ],
   });
 
-  // The sample was checked against a copy on disk: it names none.
-  assert.deepEqual(summarize(sample).framework.definition, { uri: "", digest: {}, imports: [] });
+  // The sample is of a framework split over the files of a directory.
+  const { definition } = summarize(sample).framework;
+  const dir = "https://raw.githubusercontent.com/ossf/security-baseline/v2026.08.28/baseline/";
+  assert.equal(definition.uri, dir);
+  assert.deepEqual(definition.digest, {});
+  assert.equal(definition.imports.length, 9);
+  assert.ok(definition.imports.every((i) => i.uri.startsWith(dir) && /^[a-f0-9]{64}$/.test(i.digest.sha256)));
 });
 
 test("named gives the parts of the framework the names of its definition", () => {
