@@ -363,7 +363,7 @@ function showTodo(section, items, select) {
             { class: "next-how" },
             h("h3", {}, r.controlTitle || r.id),
             ...(advice.length
-              ? advice.flatMap((a) => [a.problem && h("p", { class: "next-problem" }, a.problem), h("p", {}, a.fix)])
+              ? advice.flatMap((a) => [a.problem && h("p", { class: "next-problem" }, a.problem), a.fix && h("p", {}, a.fix)])
               : [h("p", { class: "next-problem" }, fallbackAdvice(r))]),
           ),
         );
@@ -499,6 +499,8 @@ function detail(r, advice) {
   const policies = unique(r.assessments.map((a) => a.policy));
   const signers = unique(r.assessments.flatMap((a) => a.signers));
   const times = r.assessments.map((a) => a.time).filter(Boolean);
+  // A policy can say what is wrong and not what to do about it
+  const fixes = advice.map((a) => a.fix).filter(Boolean);
 
   const facts = [
     ["Evidence", evidence.length ? evidence : ["None"]],
@@ -521,7 +523,7 @@ function detail(r, advice) {
       { class: "panel-body" },
       r.text && block("The framework asks", [r.text]),
       block("What was found", found(r, messages)),
-      advice.length > 0 && block("What to do next", advice.map((a) => a.fix)),
+      fixes.length > 0 && block("What to do next", fixes),
       h(
         "dl",
         { class: "facts" },
