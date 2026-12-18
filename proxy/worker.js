@@ -34,7 +34,9 @@ const MAX_PREDICATE_TYPE_LENGTH = 512;
 
 const NAME = /^[\w.-]+$/;
 const REF_SEGMENT = /^[\w.+~@-]+$/;
-const DIGEST = /^(sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})$/;
+// The digests GitHub stores attestations by: those of files, and the sha1
+// of a commit or a tag for what is attested of the source.
+const DIGEST = /^(sha1:[a-f0-9]{40}|sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})$/;
 
 class HTTPError extends Error {
   constructor(status, message) {

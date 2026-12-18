@@ -83,12 +83,23 @@ test("attestations: forwards predicate_type", async () => {
   );
 });
 
+test("attestations: takes the digest of a commit", async () => {
+  const calls = stubFetch(() => listing());
+  const commit = `sha1:${"b".repeat(40)}`;
+
+  const res = await get(`/attestations/acme/widget/${commit}`);
+
+  assert.equal(res.status, 200);
+  assert.equal(calls[0].url, `https://api.github.com/repos/acme/widget/attestations/${commit}?per_page=30`);
+});
+
 test("attestations: rejects a malformed digest without calling upstream", async () => {
   const calls = stubFetch(() => listing());
 
-  const res = await get("/attestations/acme/widget/sha256:abc");
-
-  assert.equal(res.status, 400);
+  for (const digest of ["sha256:abc", `sha1:${"a".repeat(64)}`, `md5:${"a".repeat(32)}`, "a".repeat(40)]) {
+    const res = await get(`/attestations/acme/widget/${digest}`);
+    assert.equal(res.status, 400, digest);
+  }
   assert.equal(calls.length, 0);
 });
 
