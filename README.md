@@ -12,11 +12,14 @@ PolicyLabs' compliance dashboard
 
 ## Development
 
-Serve the site from any static file server and open it:
+Build the verifier and serve the site on localhost:8000:
 
 ```
-python3 -m http.server --directory site 8000
+make serve
 ```
+
+The page works without the verifier, from any static file server: it then
+says that the signature was not checked.
 
 Each of `site/` and `proxy/` runs its tests with `npm test`. They use
 node's own test runner: there is nothing to install.
@@ -39,3 +42,20 @@ ampel compliance check --format report --exit-code=false \
     --framework-id OSPS --profile maturity-1 \
     FRAMEWORK_DIR site/sample/results.intoto.json > site/sample/report.intoto.json
 ```
+
+## The verifier
+
+`verifier/` is a Go module that checks the signature of an attestation and
+tells who signed it, with [policylabs/signer](https://github.com/policylabs/signer).
+It is compiled to WebAssembly for the page to run in the browser, so what
+is shown as signed was verified by the reader and not by a server. The
+dashboard is a viewer: it accepts any signer and shows who it is.
+
+```
+make wasm    # build site/verifier.wasm, with the wasm_exec.js it needs
+make test    # the tests of the verifier, the site and the proxy
+make lint    # golangci-lint, for the native build and for the browser's
+make serve   # build and serve the site on localhost:8000
+```
+
+The built module is not committed: it is some 44 MB, 9 MB compressed.

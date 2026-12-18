@@ -306,6 +306,50 @@ svg path {
   border-radius: 50%;
 }
 
+.signature {
+  flex: 1 1 100%;
+  padding-top: 24px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.signature-mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--tone);
+}
+
+.signature-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.signature-title {
+  padding-top: 3px;
+  font-weight: 600;
+  color: var(--tone);
+}
+
+.signature-detail {
+  display: block;
+  color: var(--muted);
+}
+
+.signature-note {
+  color: var(--muted);
+}
+
 .about {
   max-width: 760px;
   color: var(--muted);

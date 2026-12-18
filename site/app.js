@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Renders a compliance report on the page. For now the report is the
-// sample that ships with the site.
+// Renders a compliance report on the page and checks its signature. For
+// now the report is the sample that ships with the site.
 //
 // The report is data from elsewhere: everything read from it goes into
 // the page as text, never as markup.
 
 import { TONES, groupNote, summarize, tally, verdict } from "./report.js";
+import { describe, statementOf } from "./signature.js";
+import { verify } from "./verifier.js";
 
 const REPORT_URL = "sample/report.intoto.json";
 
@@ -30,11 +32,35 @@ async function load() {
   if (!res.ok) {
     throw new Error(`fetching it answered ${res.status}`);
   }
-  const view = summarize(await res.json());
-  render(view);
+  const text = await res.text();
+  const signature = h("div", { class: "signature", "aria-live": "polite" });
+  showSignature(signature, null);
+
+  // The report goes on the page first: the verifier is slow to arrive
+  // and what it concludes is shown when it does.
+  render(summarize(statementOf(JSON.parse(text))), signature);
+  showSignature(signature, await verify(text).catch((err) => err));
 }
 
-function render(view) {
+// showSignature says in the element what is known of the signature.
+function showSignature(el, result) {
+  const { tone, title, signers, notes } = describe(result);
+  el.className = `signature tone-${tone}`;
+  el.replaceChildren(
+    h("span", { class: "signature-mark" }, icon(tone, 14)),
+    h(
+      "div",
+      { class: "signature-text" },
+      h("p", { class: "signature-title" }, title),
+      ...signers.map((s) =>
+        h("p", {}, "Signed by ", h("span", { class: "mono" }, s.identity), ...s.details.map((d) => h("span", { class: "signature-detail" }, d))),
+      ),
+      ...notes.map((n) => h("p", { class: "signature-note" }, n)),
+    ),
+  );
+}
+
+function render(view, signature) {
   const all = view.groups.flatMap((g) => g.requirements);
   // Open on what most needs a look: the first requirement not met, then
   // the first that is anything but met.
@@ -49,7 +75,7 @@ function render(view) {
     panel.replaceChildren(...detail(requirement));
   };
 
-  main.replaceChildren(hero(view), map(view, tiles, select, panel));
+  main.replaceChildren(hero(view, signature), map(view, tiles, select, panel));
   if (first) {
     select(first);
   }
@@ -57,7 +83,7 @@ function render(view) {
   document.title = `${subjectName(view)} · Compliance report · PolicyLabs`;
 }
 
-function hero(view) {
+function hero(view, signature) {
   const { tone, text } = verdict(view);
   const { counts } = view;
   const meta = [subjectDetail(view), view.timeChecked && `checked ${formatDate(view.timeChecked)}`];
@@ -85,6 +111,7 @@ function hero(view) {
           h("div", {}, h("h2", {}, text), h("p", {}, tally(counts))),
         ),
         h("div", { class: "verdict-meter" }, meter(counts), legend(counts)),
+        signature,
       ),
       h(
         "p",
