@@ -37,8 +37,9 @@ is a link to a report. The "Copy link" button of a report gives its link.
 | `/?repo=OWNER/REPO&digest=ALGO:HEX` | The compliance report GitHub's attestation store has for a digest: the `sha1` of a commit, the `sha256` of a file. When it has several, the one checked last. Also through the proxy. |
 
 GitHub serves release files and stored attestations without CORS headers,
-so those go through the proxy: its address is `PROXY_URL` in `site/config.js`, empty until one is
-deployed.
+so those go through the proxy: its address is `PROXY_URL` in
+`site/config.js`. The proxy only answers the sites it was deployed for, so
+those links do not work on a copy served from `localhost`.
 
 The attestation is a sigstore bundle, a DSSE envelope or a bare in-toto
 statement whose predicate is a compliance report.
