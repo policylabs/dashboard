@@ -57,13 +57,68 @@ test("guidance reads result sets and single results, and nothing else", () => {
   assert.deepEqual([...got], [["P1", [{ problem: "a", fix: "do a" }, { problem: "b", fix: "do b" }]]]);
 });
 
-test("adviceFor leaves out duplicates and what has no fix", () => {
+// A set made of groups of policies, as the OSPS Baseline set is: a group
+// checks a control with one or more policies, in blocks. The report names
+// the group, and what to do is said by the policies inside it.
+test("guidance reads the groups of a set, under the id of the group", () => {
+  const failed = (message, fix) => ({ status: "FAIL", error: { message, guidance: fix } });
+  const policy = (id, ...evalResults) => ({ policy: { id }, evalResults });
+  const got = guidance([
+    {
+      predicateType: RESULT_SET_TYPE,
+      predicate: {
+        groups: [
+          {
+            status: "FAIL",
+            group: { id: "G1" },
+            // The error of a block repeats that of its policies: it is not read.
+            evalResults: [
+              { status: "FAIL", results: [policy("P1", failed("a", "do a")), policy("P2", { status: "PASS" })], error: { message: "a" } },
+              { status: "FAIL", results: [policy("P3", failed("b", "do b"))] },
+            ],
+            Error: "Evaluation failed by blocks [#0, #1]",
+          },
+          // Failed before any of its policies ran: all there is is its error.
+          { status: "FAIL", group: { id: "G2" }, Error: "no matching attestations to read the chained subject #0" },
+          { status: "PASS", group: { id: "G3" }, evalResults: [{ status: "PASS", results: [policy("P4", { status: "PASS" })] }] },
+          { status: "FAIL", evalResults: [{ results: [policy("P5", failed("c", "do c"))] }] },
+          null,
+        ],
+      },
+    },
+  ]);
+
+  assert.deepEqual(
+    [...got],
+    [
+      ["P1", [{ problem: "a", fix: "do a" }]],
+      ["P3", [{ problem: "b", fix: "do b" }]],
+      [
+        "G1",
+        [
+          { problem: "a", fix: "do a" },
+          { problem: "b", fix: "do b" },
+        ],
+      ],
+      ["G2", [{ problem: "no matching attestations to read the chained subject #0", fix: "" }]],
+      ["P5", [{ problem: "c", fix: "do c" }]],
+    ],
+  );
+
+  // The report names the group
+  assert.deepEqual(adviceFor({ tone: "bad", assessments: [{ policy: "G1" }] }, got), [
+    { problem: "a", fix: "do a" },
+    { problem: "b", fix: "do b" },
+  ]);
+});
+
+test("adviceFor leaves out duplicates and what says nothing", () => {
   const got = adviceFor(
     { tone: "bad", assessments: [{ policy: "P1" }, { policy: "P1" }, { policy: "P2" }] },
     new Map([
-      ["P1", [{ problem: "a", fix: "do a" }, { problem: "only a problem", fix: "" }]],
+      ["P1", [{ problem: "a", fix: "do a" }, { problem: "only a problem", fix: "" }, { problem: "", fix: "" }]],
       ["P2", [{ problem: "a", fix: "do a" }, { problem: "b", fix: "do b" }]],
     ]),
   );
-  assert.deepEqual(got, [{ problem: "a", fix: "do a" }, { problem: "b", fix: "do b" }]);
+  assert.deepEqual(got, [{ problem: "a", fix: "do a" }, { problem: "only a problem", fix: "" }, { problem: "b", fix: "do b" }]);
 });

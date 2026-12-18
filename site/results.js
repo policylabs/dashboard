@@ -16,23 +16,45 @@ export const RESULT_TYPE = "https://carabiner.dev/ampel/result/v0";
 // guidance indexes what the policies of some results attestations say to
 // do when they fail, by the id of the policy. Statements that are not
 // results are left out.
+//
+// A set can also be made of groups of policies: a group checks one thing,
+// a control of a framework, with one or more policies. A report then names
+// the group and not its policies, so what the policies of a group say is
+// also indexed by the id of the group. A group that failed before any of
+// its policies ran, for want of the attestation it starts from, has only
+// its own error to show.
 export function guidance(statements) {
   const index = new Map();
+  const add = (id, advice) => {
+    if (id && advice.length > 0) {
+      index.set(id, [...(index.get(id) ?? []), ...advice]);
+    }
+  };
   for (const statement of statements) {
     for (const result of resultsOf(statement)) {
-      const id = result?.policy?.id;
-      if (!id) {
-        continue;
+      add(result?.policy?.id, adviceOf(result));
+    }
+    for (const group of groupsOf(statement)) {
+      const results = (group?.evalResults ?? []).flatMap((block) => block?.results ?? []);
+      const advice = results.flatMap(adviceOf);
+      for (const result of results) {
+        add(result?.policy?.id, adviceOf(result));
       }
-      const advice = (result.evalResults ?? [])
-        .filter((e) => e?.error?.message || e?.error?.guidance)
-        .map((e) => ({ problem: e.error.message ?? "", fix: e.error.guidance ?? "" }));
-      if (advice.length > 0) {
-        index.set(id, [...(index.get(id) ?? []), ...advice]);
+      if (advice.length === 0 && group?.status !== "PASS" && group?.Error) {
+        advice.push({ problem: group.Error, fix: "" });
       }
+      add(group?.group?.id, advice);
     }
   }
   return index;
+}
+
+// adviceOf returns what the result of a policy says about what did not
+// hold: [{ problem, fix }].
+function adviceOf(result) {
+  return (result?.evalResults ?? [])
+    .filter((e) => e?.error?.message || e?.error?.guidance)
+    .map((e) => ({ problem: e.error.message ?? "", fix: e.error.guidance ?? "" }));
 }
 
 function resultsOf(statement) {
@@ -46,10 +68,15 @@ function resultsOf(statement) {
   }
 }
 
+function groupsOf(statement) {
+  return statement?.predicateType === RESULT_SET_TYPE ? (statement.predicate?.groups ?? []) : [];
+}
+
 // adviceFor returns what the policies say to do about a requirement of the
 // report: [{ problem, fix }], one for each thing that did not hold, with
-// no duplicates. It is empty for a requirement that is met, and for one
-// the results say nothing about.
+// no duplicates. The fix is empty when the policy only says what is wrong.
+// It is empty for a requirement that is met, and for one the results say
+// nothing about.
 export function adviceFor(requirement, index) {
   if (requirement.tone !== "bad" && requirement.tone !== "warn") {
     return [];
@@ -59,7 +86,7 @@ export function adviceFor(requirement, index) {
   for (const assessment of requirement.assessments) {
     for (const item of index.get(assessment.policy) ?? []) {
       const key = `${item.problem}\n${item.fix}`;
-      if (item.fix && !seen.has(key)) {
+      if ((item.problem || item.fix) && !seen.has(key)) {
         seen.add(key);
         advice.push(item);
       }
