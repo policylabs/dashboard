@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { downloadURL, evidenceURL, fetchURL, label, parse, query, resultsURL } from "./source.js";
+import { downloadURL, evidenceURL, fetchURL, label, parse, query, repository, resultsURL } from "./source.js";
 
 const PROXY = "https://proxy.example/";
 
@@ -15,6 +15,7 @@ test("no query is the sample", () => {
   assert.equal(downloadURL(source), "sample/report.intoto.json");
   assert.equal(query(source), "");
   assert.equal(resultsURL(source, ""), "sample/results.intoto.json");
+  assert.equal(repository(source), "");
   assert.equal(evidenceURL(source, PROXY), "");
   assert.deepEqual(parse("?utm_source=x"), { kind: "sample" });
 });
@@ -69,6 +70,7 @@ test("attestation: the report GitHub stores for a digest, through the proxy", ()
     `https://proxy.example/attestations/acme/widget/${commit}?predicate_type=https%3A%2F%2Fcarabiner.dev%2Fampel%2Fresultset%2Fv0`,
   );
   assert.equal(evidenceURL(source, PROXY), `https://proxy.example/attestations/acme/widget/${commit}`);
+  assert.equal(repository(source), "acme/widget");
   assert.equal(label(source), `the attestations of ${commit} in acme/widget on GitHub`);
   assert.deepEqual(parse(query(source)), source);
   assert.throws(() => fetchURL(source, ""), /no proxy/);

@@ -7,11 +7,11 @@
 // The report is data from elsewhere: everything read from it goes into
 // the page as text, never as markup.
 
-import { TONES, groupNote, summarize, tally, verdict } from "./report.js";
+import { TONES, groupNote, subjectName, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
-import { downloadURL, evidenceURL, fetchURL, label, parse, query, resultsURL } from "./source.js";
+import { downloadURL, evidenceURL, fetchURL, label, parse, query, repository, resultsURL } from "./source.js";
 import { bundles, jsonl, latestReport } from "./store.js";
 import { verify } from "./verifier.js";
 
@@ -182,7 +182,7 @@ function render(view, loaded, signature) {
     select(first);
   }
   footer(view, loaded);
-  document.title = `${subjectName(view)} · Compliance report · PolicyLabs`;
+  document.title = `${subjectName(view.subject, repository(loaded.source)).name} · Compliance report · PolicyLabs`;
 
   // What shows the guidance of the policies, once it arrives.
   return (found) => {
@@ -248,7 +248,8 @@ function fallbackAdvice(r) {
 function hero(view, source, signature) {
   const { tone, text } = verdict(view);
   const { counts } = view;
-  const meta = [subjectDetail(view), view.timeChecked && `checked ${formatDate(view.timeChecked)}`];
+  const subject = subjectName(view.subject, repository(source));
+  const meta = [subject.detail, view.timeChecked && `checked ${formatDate(view.timeChecked)}`];
 
   return h(
     "section",
@@ -263,7 +264,7 @@ function hero(view, source, signature) {
           "div",
           { class: "title-text" },
           h("p", { class: "eyebrow" }, "Security compliance report"),
-          h("h1", {}, subjectName(view)),
+          h("h1", {}, subject.name),
           h("p", { class: "meta" }, meta.filter(Boolean).join(" · ")),
         ),
         copyButton(source),
@@ -474,20 +475,6 @@ function save(content, name) {
   const link = h("a", { href: URL.createObjectURL(new Blob([content], { type: "application/jsonl" })), download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-}
-
-function subjectName(view) {
-  return view.subject.name || shortDigest(view.subject.digest) || "Unnamed subject";
-}
-
-function subjectDetail(view) {
-  return view.subject.name ? shortDigest(view.subject.digest) : "";
-}
-
-// shortDigest abbreviates a digest for reading: sha1:9f3c2ab…
-function shortDigest(digest) {
-  const [algo, value] = digest.split(":");
-  return value ? `${algo}:${value.slice(0, 12)}…` : "";
 }
 
 function formatDate(date) {

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { PREDICATE_TYPE, groupNote, summarize, tally, verdict } from "./report.js";
+import { PREDICATE_TYPE, groupNote, subjectName, summarize, tally, verdict } from "./report.js";
 
 const sample = JSON.parse(readFileSync(new URL("./sample/report.intoto.json", import.meta.url)));
 
@@ -134,4 +134,25 @@ test("groupNote", () => {
     "Nothing asked",
     "0 of 1 met",
   ]);
+});
+
+test("subjectName: a commit reads as git names one", () => {
+  const sha = "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1";
+  const commit = { name: "", digest: `sha1:${sha}` };
+
+  assert.deepEqual(subjectName(commit, "example-org/widget"), { name: "example-org/widget@9f3c2ab", detail: "sha1:9f3c2ab41d7e…" });
+  assert.equal(subjectName({ name: "", digest: `gitCommit:${sha}` }, "example-org/widget").name, "example-org/widget@9f3c2ab");
+  // The name the report gives, when nothing says where it was found.
+  assert.equal(subjectName({ name: "widget", digest: `sha1:${sha}` }).name, "widget@9f3c2ab");
+  // Where it was found says more than the name it was given.
+  assert.equal(subjectName({ name: "widget", digest: `sha1:${sha}` }, "example-org/widget").name, "example-org/widget@9f3c2ab");
+});
+
+test("subjectName: what is not a commit, and what has no name", () => {
+  const file = { name: "widget.tar.gz", digest: `sha256:${"ab".repeat(32)}` };
+
+  assert.deepEqual(subjectName(file), { name: "widget.tar.gz", detail: "sha256:abababababab…" });
+  assert.equal(subjectName(file, "example-org/widget").name, "example-org/widget");
+  assert.deepEqual(subjectName({ name: "", digest: `sha1:${"0".repeat(40)}` }), { name: "sha1:000000000000…", detail: "" });
+  assert.deepEqual(subjectName({ name: "", digest: "" }), { name: "Unnamed subject", detail: "" });
 });

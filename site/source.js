@@ -179,6 +179,12 @@ export function query(source) {
   }
 }
 
+// repository returns the repository a source finds the report in, as
+// owner/name. It is empty for a source that names none.
+export function repository(source) {
+  return source.owner && source.repo ? `${source.owner}/${source.repo}` : "";
+}
+
 // label says where the report comes from, for a reader.
 export function label(source) {
   switch (source.kind) {

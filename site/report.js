@@ -142,6 +142,30 @@ function assessment(a) {
   };
 }
 
+// The digests that are of a git commit.
+const COMMIT = /^(sha1|gitCommit):([a-f0-9]{40})$/;
+
+// subjectName names what was checked for a reader: { name, detail }, the
+// detail being what else tells it apart. It takes the subject of the
+// report and the repository the report was found in, as owner/name, when
+// that is known. A commit reads as git names one: owner/name@9f3c2ab.
+// With no name to go by, the subject is its digest.
+export function subjectName(subject, repository = "") {
+  const base = repository || subject.name;
+  const short = shortDigest(subject.digest);
+  if (!base) {
+    return { name: short || "Unnamed subject", detail: "" };
+  }
+  const commit = COMMIT.exec(subject.digest);
+  return { name: commit ? `${base}@${commit[2].slice(0, 7)}` : base, detail: short };
+}
+
+// shortDigest abbreviates a digest for reading: sha1:9f3c2ab41d7e…
+function shortDigest(digest) {
+  const [algo, value] = digest.split(":");
+  return value ? `${algo}:${value.slice(0, 12)}…` : "";
+}
+
 function subject(statement) {
   const first = statement.subject?.[0] ?? {};
   return { name: first.name ?? "", uri: first.uri ?? "", digest: digestOf(first.digest) };
