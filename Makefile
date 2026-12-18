@@ -8,6 +8,12 @@ wasm: ## Build the verifier into the site
 	cd verifier && GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o ../site/verifier.wasm .
 	cp "$(GOROOT)/lib/wasm/wasm_exec.js" site/wasm_exec.js
 
+.PHONY: dist
+dist: wasm ## Put what is published of the site in dist/: all but its tests
+	rm -rf dist
+	cp -r site dist
+	rm -f dist/*.test.js dist/package.json
+
 .PHONY: test
 test: ## Run every test
 	cd verifier && go test ./...

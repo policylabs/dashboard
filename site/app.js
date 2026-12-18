@@ -67,8 +67,8 @@ async function load() {
 // loadNames fetches the definition of the framework of a report and
 // returns its names, or null when the report does not say where it is.
 async function loadNames(view) {
-  const { uri, digest } = view.framework.definition;
-  return uri ? frameworkNames(uri, digest) : null;
+  const { definition } = view.framework;
+  return definition.uri ? frameworkNames(definition) : null;
 }
 
 // showNames puts the names of the framework where its ids were.

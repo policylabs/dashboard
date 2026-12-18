@@ -75,8 +75,13 @@ export function summarize(statement) {
       version: report.framework?.version ?? "",
       description: "",
       // Where the definition the subject was checked against is
-      // published, and its digests by algorithm.
-      definition: { uri: report.framework?.definition?.uri ?? "", digest: report.framework?.definition?.digest ?? {} },
+      // published and its digests by algorithm, with the same of the
+      // documents it was put together from: the files of one that is
+      // split over a directory are among them.
+      definition: {
+        ...descriptor(report.framework?.definition),
+        imports: (report.framework?.imports ?? []).map(descriptor),
+      },
     },
     profileTitle: "",
     profile: report.profile ?? "",
@@ -200,6 +205,10 @@ function shortId(id, cls) {
 // clean joins the lines a framework wraps its text in.
 function clean(text) {
   return (text ?? "").split(/\s+/).filter(Boolean).join(" ");
+}
+
+function descriptor(d) {
+  return { uri: d?.uri ?? "", digest: d?.digest ?? {} };
 }
 
 // named returns a view with the names the definition of the framework

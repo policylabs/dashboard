@@ -3,7 +3,7 @@ module github.com/policylabs/dashboard/verifier
 go 1.26.0
 
 require (
-	github.com/policylabs/compliance v0.1.2-0.20261217042532-fa28bd8d432b
+	github.com/policylabs/compliance v0.1.2-0.20261218015449-0c927e64400d
 	github.com/policylabs/signer v0.8.0
 	github.com/stretchr/testify v1.12.1
 )

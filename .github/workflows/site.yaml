@@ -56,14 +56,14 @@ jobs:
       - name: Lint
         run: make lint
 
-      - name: Build the verifier
-        run: make wasm
+      - name: Build the site
+        run: make dist
 
       - name: Upload the site
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: site
+          path: dist
 
   # A job of its own, so that only the deployment has the permissions to
   # publish.

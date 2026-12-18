@@ -14,12 +14,13 @@
 // in-toto statement, as JSON) and resolves to the JSON of a verify.Result.
 // It rejects with a message when the data is not an attestation.
 //
-//	loadFramework(uri: string, digests: string): Promise<string>
+//	loadFramework(definition: string): Promise<string>
 //
-// takes where the definition of a framework is published and the digests
-// a report gives of it, as the JSON of an object by algorithm. It fetches
-// the definition and resolves to the JSON of a framework.Names. It rejects
-// with a message when the definition cannot be read.
+// takes what a report says of the definition of a framework, as the JSON
+// of a framework.Definition: where it is published, its digests and the
+// documents it imports. It fetches the definition and resolves to the JSON
+// of a framework.Names. It rejects with a message when the definition
+// cannot be read.
 package main
 
 import (
@@ -35,14 +36,12 @@ func main() {
 	js.Global().Set("verifyAttestation", promised("verifyAttestation", 1, func(args []string) (any, error) {
 		return verify.Attestation([]byte(args[0]))
 	}))
-	js.Global().Set("loadFramework", promised("loadFramework", 2, func(args []string) (any, error) {
-		digests := map[string]string{}
-		if args[1] != "" {
-			if err := json.Unmarshal([]byte(args[1]), &digests); err != nil {
-				return nil, err
-			}
+	js.Global().Set("loadFramework", promised("loadFramework", 1, func(args []string) (any, error) {
+		def := &framework.Definition{}
+		if err := json.Unmarshal([]byte(args[0]), def); err != nil {
+			return nil, err
 		}
-		return framework.Load(context.Background(), args[0], digests)
+		return framework.Load(context.Background(), def)
 	}))
 	// Keep the program alive: the page calls the functions for as long as
 	// it is open.

@@ -29,11 +29,13 @@ export function verify(text) {
 //
 //   { title, description, profiles: [{ id, title }], classes: [{ id, title }], changed }
 //
-// It takes the digests a report gives of the definition, by algorithm:
-// changed is set when what is published is no longer that definition. It
-// rejects when the module cannot be loaded or the definition read.
-export function frameworkNames(uri, digests) {
-  return call("loadFramework", uri, JSON.stringify(digests ?? {}));
+// It takes what a report says of the definition: { uri, digest, imports },
+// the imports being the documents it was put together from, each with its
+// own uri and digest. changed is set when what is published is no longer
+// that definition. It rejects when the module cannot be loaded or the
+// definition read.
+export function frameworkNames(definition) {
+  return call("loadFramework", JSON.stringify(definition));
 }
 
 // call runs a function of the module on strings and parses its answer.

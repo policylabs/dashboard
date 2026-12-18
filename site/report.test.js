@@ -160,12 +160,25 @@ test("subjectName: what is not a commit, and what has no name", () => {
 test("summarize keeps where the definition of the framework is", () => {
   const view = summarize({
     predicateType: PREDICATE_TYPE,
-    predicate: { framework: { id: "fw", definition: { uri: "https://example.com/fw.yaml", digest: { sha256: "ab" } } } },
+    predicate: {
+      framework: {
+        id: "fw",
+        definition: { uri: "https://example.com/fw/" },
+        imports: [{ uri: "https://example.com/fw/a.yaml", digest: { sha256: "ab" } }, { digest: { sha256: "cd" } }],
+      },
+    },
   });
-  assert.deepEqual(view.framework.definition, { uri: "https://example.com/fw.yaml", digest: { sha256: "ab" } });
+  assert.deepEqual(view.framework.definition, {
+    uri: "https://example.com/fw/",
+    digest: {},
+    imports: [
+      { uri: "https://example.com/fw/a.yaml", digest: { sha256: "ab" } },
+      { uri: "", digest: { sha256: "cd" } },
+    ],
+  });
 
   // The sample was checked against a copy on disk: it names none.
-  assert.deepEqual(summarize(sample).framework.definition, { uri: "", digest: {} });
+  assert.deepEqual(summarize(sample).framework.definition, { uri: "", digest: {}, imports: [] });
 });
 
 test("named gives the parts of the framework the names of its definition", () => {

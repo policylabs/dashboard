@@ -64,10 +64,14 @@ the framework is published, and its digest. The page fetches the
 definition from there and shows the names it gives: the title of the
 level, the titles of the areas and what the framework says it is.
 
-The definition has to be one document at an https address that browsers
-may read from other sites, as `raw.githubusercontent.com` is: a gemara
-control catalog, or an OSCAL catalog or profile. When it is not, or the
-report names none, the ids stay. When what is published is no longer what
+The definition has to be at an https address that browsers may read from
+other sites, as `raw.githubusercontent.com` is. It is one document, a
+gemara control catalog or an OSCAL catalog or profile, or a gemara catalog
+split over the files of a directory, as the OSPS Baseline is published.
+The report lists the files of a split one among the imports of the
+framework: the page fetches those published directly under the definition
+and puts them together. When the definition cannot be read, or the report
+names none, the ids stay. When what is published is no longer what
 the digest says, the names are shown and the footer says the definition
 changed since the check.
 
@@ -115,6 +119,7 @@ make wasm    # build site/verifier.wasm, with the wasm_exec.js it needs
 make test    # the tests of the verifier, the site and the proxy
 make lint    # golangci-lint, for the native build and for the browser's
 make serve   # build and serve the site on localhost:8000
+make dist    # put what is published in dist/: the site without its tests
 ```
 
 The built module is not committed: it is some 44 MB, 9 MB compressed.
@@ -123,5 +128,5 @@ The built module is not committed: it is some 44 MB, 9 MB compressed.
 
 The `site` workflow tests and lints every part of the repository and builds
 the verifier, on pull requests and on main. On main it then publishes
-`site/` to GitHub Pages. The repository's Pages source has to be set to
+the site, without its tests, to GitHub Pages. The repository's Pages source has to be set to
 "GitHub Actions" for the deployment to be accepted.

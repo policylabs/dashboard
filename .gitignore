@@ -1,3 +1,6 @@
 # Built by make wasm
 /site/verifier.wasm
 /site/wasm_exec.js
+
+# Built by make dist
+/dist/
