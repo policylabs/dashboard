@@ -485,6 +485,7 @@ svg path {
 
 .tile:focus-visible,
 .copy:focus-visible,
+.next-id:focus-visible,
 a:focus-visible {
   outline: 3px solid #1f5fa8;
   outline-offset: 2px;
@@ -557,6 +558,102 @@ a:focus-visible {
 
 .facts dd {
   overflow-wrap: anywhere;
+}
+
+/* What to do next */
+
+.next {
+  width: 100%;
+  padding-top: 8px;
+  padding-bottom: 48px;
+}
+
+.next[hidden],
+.tabs a[hidden] {
+  display: none;
+}
+
+.next-head {
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.next-head h2 {
+  font-family: var(--display);
+  font-size: 24px;
+}
+
+.next-head p {
+  color: var(--muted);
+}
+
+.next-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.next-item {
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.next-what {
+  flex: 0 0 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.next-status {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.next-id {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1f5fa8;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.next-how {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.next-how h3 {
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.next-problem {
+  color: var(--muted);
 }
 
 /* Footer */

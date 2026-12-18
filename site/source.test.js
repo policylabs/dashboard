@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { downloadURL, fetchURL, label, parse, query } from "./source.js";
+import { downloadURL, fetchURL, label, parse, query, resultsURL } from "./source.js";
 
 const PROXY = "https://proxy.example/";
 
@@ -14,6 +14,7 @@ test("no query is the sample", () => {
   assert.equal(fetchURL(source, ""), "sample/report.intoto.json");
   assert.equal(downloadURL(source), "sample/report.intoto.json");
   assert.equal(query(source), "");
+  assert.equal(resultsURL(source, ""), "sample/results.intoto.json");
   assert.deepEqual(parse("?utm_source=x"), { kind: "sample" });
 });
 
@@ -25,6 +26,8 @@ test("url: an attestation at an address", () => {
   assert.equal(fetchURL(source, ""), address);
   assert.equal(downloadURL(source), address);
   assert.equal(label(source), address);
+  // Nothing says where the results of a report at an address are.
+  assert.equal(resultsURL(source, PROXY), "");
   assert.deepEqual(parse(query(source)), source);
 });
 
@@ -60,6 +63,10 @@ test("attestation: the report GitHub stores for a digest, through the proxy", ()
     `https://proxy.example/attestations/acme/widget/${commit}?predicate_type=https%3A%2F%2Fpolicylabs.dev%2Fcompliance%2Freport%2Fv0`,
   );
   assert.equal(downloadURL(source), "");
+  assert.equal(
+    resultsURL(source, PROXY),
+    `https://proxy.example/attestations/acme/widget/${commit}?predicate_type=https%3A%2F%2Fcarabiner.dev%2Fampel%2Fresultset%2Fv0`,
+  );
   assert.equal(label(source), `the attestations of ${commit} in acme/widget on GitHub`);
   assert.deepEqual(parse(query(source)), source);
   assert.throws(() => fetchURL(source, ""), /no proxy/);

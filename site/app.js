@@ -9,9 +9,10 @@
 
 import { TONES, groupNote, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
+import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
-import { downloadURL, fetchURL, label, parse, query } from "./source.js";
-import { latestReport } from "./store.js";
+import { downloadURL, fetchURL, label, parse, query, resultsURL } from "./source.js";
+import { bundles, latestReport } from "./store.js";
 import { verify } from "./verifier.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -43,8 +44,30 @@ async function load() {
 
   // The report goes on the page first: the verifier is slow to arrive
   // and what it concludes is shown when it does.
-  render(summarize(statementOf(parseJSON(text))), { source, text, others }, signature);
-  showSignature(signature, await verify(text).catch((err) => err));
+  const showGuidance = render(summarize(statementOf(parseJSON(text))), { source, text, others }, signature);
+
+  // Neither waits for the other: the guidance is a fetch away, the
+  // verifier much further.
+  await Promise.all([
+    verify(text).then(
+      (result) => showSignature(signature, result),
+      (err) => showSignature(signature, err),
+    ),
+    // Without the results the page says how things are, not what to do.
+    loadGuidance(source).then(showGuidance, () => {}),
+  ]);
+}
+
+// loadGuidance fetches the results the report was drawn from and returns
+// what their policies say to do, or null when the source has none.
+async function loadGuidance(source) {
+  const url = resultsURL(source, PROXY_URL);
+  if (!url) {
+    return null;
+  }
+  const fetched = parseJSON(await fetchReport(url));
+  const attestations = source.kind === "attestation" ? bundles(fetched).map(parseJSON) : [fetched];
+  return guidance(attestations.map(statementOf));
 }
 
 async function fetchReport(url) {
@@ -142,20 +165,84 @@ function render(view, loaded, signature) {
   const first = all.find((r) => r.tone === "bad") ?? all.find((r) => r.tone !== "ok") ?? all[0];
 
   const panel = h("aside", { class: "panel", "aria-live": "polite" });
+  const next = h("section", { id: "maintainers", class: "wrap next", hidden: "" });
   const tiles = new Map();
+  let index = new Map();
+  let selected = null;
   const select = (requirement) => {
+    selected = requirement;
     for (const [id, tile] of tiles) {
       tile.setAttribute("aria-pressed", String(id === requirement.id));
     }
-    panel.replaceChildren(...detail(requirement));
+    panel.replaceChildren(...detail(requirement, adviceFor(requirement, index)));
   };
 
-  main.replaceChildren(hero(view, loaded.source, signature), map(view, tiles, select, panel));
+  main.replaceChildren(hero(view, loaded.source, signature), map(view, tiles, select, panel), next);
   if (first) {
     select(first);
   }
   footer(view, loaded);
   document.title = `${subjectName(view)} · Compliance report · PolicyLabs`;
+
+  // What shows the guidance of the policies, once it arrives.
+  return (found) => {
+    if (!found) {
+      return;
+    }
+    index = found;
+    if (selected) {
+      select(selected);
+    }
+    showTodo(next, todo(view, index), select);
+  };
+}
+
+// showTodo lists for the maintainers what there is to do.
+function showTodo(section, items, select) {
+  if (items.length === 0) {
+    return;
+  }
+  section.replaceChildren(
+    h(
+      "div",
+      { class: "next-head" },
+      h("h2", {}, "What to do next"),
+      h("p", {}, "For the maintainers of the project: what stands between it and the framework, and what the policies suggest."),
+    ),
+    h(
+      "ol",
+      { class: "next-list" },
+      ...items.map(({ requirement: r, advice }) => {
+        const show = h("button", { type: "button", class: "next-id mono" }, r.shortId);
+        show.addEventListener("click", () => {
+          select(r);
+          document.querySelector(".panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+        return h(
+          "li",
+          { class: `next-item tone-${r.tone}` },
+          h("div", { class: "next-what" }, h("span", { class: "next-status" }, icon(r.tone, 12), r.label), show),
+          h(
+            "div",
+            { class: "next-how" },
+            h("h3", {}, r.controlTitle || r.id),
+            ...(advice.length
+              ? advice.flatMap((a) => [a.problem && h("p", { class: "next-problem" }, a.problem), h("p", {}, a.fix)])
+              : [h("p", { class: "next-problem" }, fallbackAdvice(r))]),
+          ),
+        );
+      }),
+    ),
+  );
+  section.hidden = false;
+  document.getElementById("maintainers-tab").hidden = false;
+}
+
+// fallbackAdvice says what to do when the policies say nothing.
+function fallbackAdvice(r) {
+  return r.tone === "unknown"
+    ? "Nothing was evaluated for this requirement. Publish evidence for it and a policy that checks it."
+    : "The policy gives no guidance for this requirement.";
 }
 
 function hero(view, source, signature) {
@@ -273,7 +360,7 @@ function map(view, tiles, select, panel) {
 }
 
 // detail returns what the panel shows of a requirement.
-function detail(r) {
+function detail(r, advice) {
   const messages = r.assessments.flatMap((a) => a.messages);
   const evidence = unique(r.assessments.flatMap((a) => a.evidence.map((e) => e.name || e.predicateType)));
   const policies = unique(r.assessments.map((a) => a.policy));
@@ -301,6 +388,7 @@ function detail(r) {
       { class: "panel-body" },
       r.text && block("The framework asks", [r.text]),
       block("What was found", found(r, messages)),
+      advice.length > 0 && block("What to do next", advice.map((a) => a.fix)),
       h(
         "dl",
         { class: "facts" },

@@ -19,8 +19,10 @@
 // the tests.
 
 import { PREDICATE_TYPE } from "./report.js";
+import { RESULT_SET_TYPE } from "./results.js";
 
 const SAMPLE_URL = "sample/report.intoto.json";
+const SAMPLE_RESULTS_URL = "sample/results.intoto.json";
 
 const NAME = /^[\w.-]+$/;
 const REF_SEGMENT = /^[\w.+~@-]+$/;
@@ -103,6 +105,23 @@ export function fetchURL(source, proxy) {
     }
     default:
       return SAMPLE_URL;
+  }
+}
+
+// resultsURL returns the address of the results of the policy evaluations
+// the report of a source was drawn from, where the guidance of the
+// policies is. It is empty for a source that does not say where they are:
+// only the attestation store does, which keeps them by the same digest.
+export function resultsURL(source, proxy) {
+  switch (source.kind) {
+    case "sample":
+      return SAMPLE_RESULTS_URL;
+    case "attestation": {
+      const filter = new URLSearchParams({ predicate_type: RESULT_SET_TYPE });
+      return `${proxyBase(proxy)}/attestations/${source.owner}/${source.repo}/${source.digest}?${filter}`;
+    }
+    default:
+      return "";
   }
 }
 

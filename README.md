@@ -43,6 +43,19 @@ deployed.
 The attestation is a sigstore bundle, a DSSE envelope or a bare in-toto
 statement whose predicate is a compliance report.
 
+## What to do next
+
+A report says how each requirement ended. What to do about one that is not
+met is in the results of the policy evaluations the report was drawn from:
+the guidance of their policies. When the page finds those results it shows
+the guidance with each requirement and lists, for the maintainers of the
+project, all there is to do.
+
+It finds them for the sample, which ships with its results, and for a
+report of the attestation store, which keeps the results by the same
+digest. Nothing says where the results of a report at an address or in a
+release are, so those show none.
+
 ## The sample report
 
 With no report in its address, the page shows the one in `site/sample/`.
