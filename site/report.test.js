@@ -1,0 +1,137 @@
+// SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { PREDICATE_TYPE, groupNote, summarize, tally, verdict } from "./report.js";
+
+const sample = JSON.parse(readFileSync(new URL("./sample/report.intoto.json", import.meta.url)));
+
+// statement wraps controls in a report, as the predicate has them.
+function statement(controls, report = {}) {
+  return {
+    predicateType: PREDICATE_TYPE,
+    subject: [{ digest: { sha1: "abc" } }],
+    predicate: { framework: { id: "fw", title: "Framework" }, status: "PASS", controls, ...report },
+  };
+}
+
+test("sample: reads the report ampel wrote", () => {
+  const view = summarize(sample);
+
+  assert.equal(view.framework.title, "Open Source Project Security Baseline");
+  assert.equal(view.profile, "maturity-1");
+  assert.equal(view.status, "FAIL");
+  assert.deepEqual(view.counts, { total: 24, ok: 19, warn: 1, bad: 2, unknown: 2 });
+  assert.deepEqual(
+    view.groups.map((g) => [g.id, g.requirements.length]),
+    [["AC", 4], ["BR", 5], ["DO", 2], ["GV", 2], ["LE", 4], ["QA", 6], ["SA", 0], ["VM", 1]],
+  );
+  assert.equal(view.subject.digest, "sha1:9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1");
+  assert.ok(view.timeChecked instanceof Date);
+
+  const failed = view.groups[0].requirements.find((r) => r.id === "OSPS-AC-03.01");
+  assert.equal(failed.shortId, "AC-03.01");
+  assert.equal(failed.tone, "bad");
+  assert.equal(failed.controlTitle, "Protect the Primary Branch from Accidental Modification");
+  assert.match(failed.text, /^When a direct commit is attempted .* MUST prevent/);
+  assert.deepEqual(failed.assessments[0].messages, ["Direct pushes to the primary branch are not blocked"]);
+  assert.equal(failed.assessments[0].evidence[0].name, "branch.bundle.json");
+});
+
+test("leaves out what the profile does not ask for and what was excluded", () => {
+  const view = summarize(
+    statement([
+      {
+        id: "X-A-01",
+        class: "A",
+        status: "PASS",
+        items: [
+          { id: "X-A-01.01", status: "PASS" },
+          { id: "X-A-01.02", status: "NOT_APPLICABLE" },
+          { id: "X-A-01.03", status: "EXCLUDED" },
+        ],
+      },
+      { id: "X-B-01", class: "B", status: "NOT_APPLICABLE", items: [{ id: "X-B-01.01", status: "NOT_APPLICABLE" }] },
+    ]),
+  );
+
+  assert.deepEqual(view.counts, { total: 1, ok: 1, warn: 0, bad: 0, unknown: 0 });
+  assert.deepEqual(
+    view.groups.map((g) => [g.id, g.requirements.map((r) => r.id)]),
+    [["A", ["X-A-01.01"]], ["B", []]],
+  );
+});
+
+test("a control with no items is a requirement itself", () => {
+  const view = summarize(
+    statement([
+      { id: "C-1", title: "One", status: "PARTIAL", assessments: [{ status: "PASS", messages: ["m"] }] },
+      { id: "C-2", title: "Two", status: "EXCLUDED" },
+    ]),
+  );
+
+  const [r] = view.groups[0].requirements;
+  assert.equal(view.counts.total, 1);
+  assert.equal(r.id, "C-1");
+  assert.equal(r.tone, "unknown");
+  assert.deepEqual(r.assessments[0].messages, ["m"]);
+});
+
+test("an item with an inherited status shows the assessments of its control", () => {
+  const view = summarize(
+    statement([
+      {
+        id: "C-1",
+        status: "FAIL",
+        assessments: [{ status: "FAIL", messages: ["of the control"] }],
+        items: [{ id: "C-1.01", status: "FAIL", inherited: true }],
+      },
+    ]),
+  );
+
+  const [r] = view.groups[0].requirements;
+  assert.equal(r.inherited, true);
+  assert.deepEqual(r.assessments[0].messages, ["of the control"]);
+});
+
+test("rejects what is not a compliance report", () => {
+  assert.throws(() => summarize({ predicateType: "https://example.com/other", predicate: {} }), /not a compliance report/);
+  assert.throws(() => summarize(null), /not a compliance report/);
+});
+
+test("verdict names the framework and the profile", () => {
+  const view = summarize(sample);
+  assert.deepEqual(verdict(view), {
+    tone: "bad",
+    text: "Does not yet meet the Open Source Project Security Baseline, maturity-1",
+  });
+  assert.equal(verdict({ ...view, status: "PASS", profile: "" }).text, "Meets the Open Source Project Security Baseline");
+  assert.equal(verdict({ ...view, status: "INCOMPLETE" }).tone, "unknown");
+});
+
+test("tally says how the requirements ended", () => {
+  assert.equal(
+    tally({ total: 24, ok: 19, warn: 1, bad: 2, unknown: 2 }),
+    "19 of 24 requirements are met. 2 are not met, 1 is met but not enforced, and 2 could not be checked.",
+  );
+  assert.equal(tally({ total: 3, ok: 2, warn: 0, bad: 1, unknown: 0 }), "2 of 3 requirements are met. 1 is not met.");
+  assert.equal(tally({ total: 1, ok: 1, warn: 0, bad: 0, unknown: 0 }), "1 of 1 requirement is met.");
+  assert.equal(tally({ total: 0, ok: 0, warn: 0, bad: 0, unknown: 0 }), "No requirements were asked for.");
+});
+
+test("groupNote", () => {
+  const view = summarize(sample);
+  assert.deepEqual(view.groups.map(groupNote), [
+    "3 of 4 met",
+    "4 of 5 met",
+    "All met",
+    "All met",
+    "All met",
+    "4 of 6 met",
+    "Nothing asked",
+    "0 of 1 met",
+  ]);
+});

@@ -1,0 +1,45 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance report · PolicyLabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Ubuntu:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-inner">
+    <img class="logo" src="img/policylabs.svg" alt="PolicyLabs" width="208" height="34">
+    <nav class="tabs" aria-label="Sections">
+      <a href="#overview" aria-current="true">Overview</a>
+      <a href="#evidence">Evidence</a>
+    </nav>
+  </div>
+</header>
+
+<main id="report" aria-live="polite">
+  <p class="wrap notice">Loading the report…</p>
+</main>
+
+<footer id="evidence" class="auditors" hidden>
+  <div class="wrap auditors-inner">
+    <div class="auditors-text">
+      <h2>For auditors</h2>
+      <p>Every result on this page is drawn from the compliance report attestation. Download it to see each requirement, the policy applied to it and the evidence it was applied to.</p>
+      <p class="small" id="provenance"></p>
+    </div>
+    <a class="button" id="download" href="#evidence" download>Download the report attestation</a>
+  </div>
+</footer>
+
+</body>
+</html>

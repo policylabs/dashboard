@@ -1,0 +1,1311 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "github.com/example-org/widget",
+      "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+      "digest": {
+        "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+        "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+      }
+    }
+  ],
+  "predicateType": "https://carabiner.dev/ampel/resultset/v0",
+  "predicate": {
+    "policySet": {
+      "id": "osps-baseline"
+    },
+    "meta": {
+      "enforce": "ON"
+    },
+    "status": "FAIL",
+    "dateStart": "2026-12-14T09:30:00Z",
+    "dateEnd": "2026-12-14T09:30:00Z",
+    "subject": {
+      "name": "github.com/example-org/widget",
+      "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+      "digest": {
+        "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+        "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+      }
+    },
+    "results": [
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-AC-01.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/org.yaml",
+                "attestation": {
+                  "name": "org.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#org.bundle.json",
+                  "digest": {
+                    "sha256": "4620ef596b74005a3e8eb74d84067287806dc188718de19da5a6da90904311ff"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When a user attempts to read or modify a sensitive resource in the project's authoritative repository, the system MUST require the user to complete a multi-factor authentication process.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "AC-01.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-AC-02.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/org.yaml",
+                "attestation": {
+                  "name": "org.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#org.bundle.json",
+                  "digest": {
+                    "sha256": "4620ef596b74005a3e8eb74d84067287806dc188718de19da5a6da90904311ff"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When a new collaborator is added, the version control system MUST require manual permission assignment, or restrict the collaborator permissions to the lowest available privileges by default.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "AC-02.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "FAIL",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-AC-03.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "FAIL",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml",
+                "attestation": {
+                  "name": "branch.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#branch.bundle.json",
+                  "digest": {
+                    "sha256": "62fe28d7f4de63f6dbb98a06a4bf697e2b1d27b46f82f7b56f9689fe27a383e3"
+                  }
+                }
+              }
+            ],
+            "error": {
+              "message": "Direct pushes to the primary branch are not blocked",
+              "guidance": "Branch protection on main lets administrators bypass the pull request rule. Turn on \"Do not allow bypassing the above settings\" in the branch protection rule."
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When a direct commit is attempted on the project's primary branch, an enforcement mechanism MUST prevent the change from being applied.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "AC-03.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-AC-03.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml",
+                "attestation": {
+                  "name": "branch.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#branch.bundle.json",
+                  "digest": {
+                    "sha256": "62fe28d7f4de63f6dbb98a06a4bf697e2b1d27b46f82f7b56f9689fe27a383e3"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When an attempt is made to delete the project's primary branch, the version control system MUST treat this as a sensitive activity and require explicit confirmation of intent.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "AC-03.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "SOFTFAIL",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-BR-01.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "FAIL",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://scorecard.dev/result/v0.1",
+                "attestation": {
+                  "name": "scorecard.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                  "digest": {
+                    "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                  }
+                }
+              }
+            ],
+            "error": {
+              "message": "A workflow uses an untrusted input in a shell step",
+              "guidance": "The workflow triage.yaml interpolates the issue title into a run step. Pass it through an environment variable instead."
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When a CI/CD pipeline operates on untrusted metadata, those parameters MUST be sanitized and validated prior to use in the pipeline.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "BR-01.01"
+            }
+          ],
+          "enforce": "OFF"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-BR-01.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://scorecard.dev/result/v0.1",
+                "attestation": {
+                  "name": "scorecard.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                  "digest": {
+                    "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "Retired in https://github.com/ossf/security-baseline/pull/443",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "BR-01.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-BR-01.03",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://scorecard.dev/result/v0.1",
+                "attestation": {
+                  "name": "scorecard.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                  "digest": {
+                    "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When a CI/CD pipeline operates on untrusted code snapshots, it MUST prevent access to privileged CI/CD credentials and assets.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "BR-01.03"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-BR-03.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://scorecard.dev/result/v0.1",
+                "attestation": {
+                  "name": "scorecard.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                  "digest": {
+                    "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When the project lists a URI as an official project channel, that URI MUST be exclusively delivered using encrypted channels.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "BR-03.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-BR-03.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://scorecard.dev/result/v0.1",
+                "attestation": {
+                  "name": "scorecard.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                  "digest": {
+                    "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When the project lists a URI as an official distribution channel, that channel MUST be protected from adversary-in-the-middle attacks using cryptographically authenticated channels.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "BR-03.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-BR-07.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://scorecard.dev/result/v0.1",
+                "attestation": {
+                  "name": "scorecard.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                  "digest": {
+                    "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "The project MUST prevent the unintentional storage of unencrypted sensitive data, such as secrets and credentials, in the version control system.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "BR-07.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-DO-01.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://github.com/ossf/security-insights-spec",
+                "attestation": {
+                  "name": "si.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                  "digest": {
+                    "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When the project has made a release, the project documentation MUST include user guides for all basic functionality.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "DO-01.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-DO-02.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://github.com/ossf/security-insights-spec",
+                "attestation": {
+                  "name": "si.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                  "digest": {
+                    "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "When the project has made a release, the project documentation MUST include a guide for reporting defects.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "DO-02.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-GV-02.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://github.com/ossf/security-insights-spec",
+                "attestation": {
+                  "name": "si.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                  "digest": {
+                    "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                  }
+                }
+              },
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the project MUST have one or more mechanisms for public discussions about proposed changes and usage obstacles.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "GV-02.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-GV-03.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://github.com/ossf/security-insights-spec",
+                "attestation": {
+                  "name": "si.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                  "digest": {
+                    "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                  }
+                }
+              },
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the project documentation MUST include an explanation of the contribution process.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "GV-03.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-LE-02.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              },
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the license for the source code MUST meet the OSI Open Source Definition or the FSF Free Software Definition.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "LE-02.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-LE-02.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              },
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the license for the released software assets MUST meet the OSI Open Source Definition or the FSF Free Software Definition.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "LE-02.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-LE-03.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              },
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the license for the source code MUST be maintained in the corresponding repository's LICENSE file, COPYING file, LICENSES/ directory, or LICENSE/ directory.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "LE-03.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-LE-03.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              },
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the license for the released software assets MUST be included in the released source code, or in a LICENSE file, COPYING file, or LICENSE/ directory alongside the corresponding release assets.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "LE-03.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-QA-01.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              },
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the project's source code repository MUST be publicly readable at a static URL.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "QA-01.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-QA-01.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              },
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "The version control system MUST contain a publicly readable record of all changes made, who made the changes, and when the changes were made.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "QA-01.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-QA-04.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              },
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "Projects with multiple repositories MUST document a list of codebases that are part of the project.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "QA-04.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-QA-05.02",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "PASS",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "http://github.com/carabiner-dev/snappy/specs/repo.yaml",
+                "attestation": {
+                  "name": "repo.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                  "digest": {
+                    "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                  }
+                }
+              },
+              {
+                "type": "https://spdx.dev/Document",
+                "attestation": {
+                  "name": "spdx.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                  "digest": {
+                    "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                  }
+                }
+              }
+            ],
+            "assessment": {
+              "message": "The evidence satisfies the requirement"
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the version control system MUST NOT contain unreviewable binary artifacts.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "QA-05.02"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      },
+      {
+        "status": "FAIL",
+        "dateStart": "2026-12-14T09:30:00Z",
+        "dateEnd": "2026-12-14T09:30:00Z",
+        "policy": {
+          "id": "OSPS-VM-02.01",
+          "version": 1
+        },
+        "evalResults": [
+          {
+            "id": "01",
+            "status": "FAIL",
+            "date": "2026-12-14T09:30:00Z",
+            "statements": [
+              {
+                "type": "https://github.com/ossf/security-insights-spec",
+                "attestation": {
+                  "name": "si.bundle.json",
+                  "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                  "digest": {
+                    "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                  }
+                }
+              }
+            ],
+            "error": {
+              "message": "No security contacts found",
+              "guidance": "Add a SECURITY.md file, or list the security contacts in SECURITY-INSIGHTS.yml."
+            }
+          }
+        ],
+        "meta": {
+          "runtime": "cel@v0",
+          "description": "While active, the project documentation MUST contain security contacts.",
+          "assertMode": "AND",
+          "controls": [
+            {
+              "class": "OSPS",
+              "id": "VM-02.01"
+            }
+          ],
+          "enforce": "ON"
+        },
+        "subject": {
+          "name": "github.com/example-org/widget",
+          "uri": "git+https://github.com/example-org/widget@9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+          "digest": {
+            "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1",
+            "gitCommit": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+          }
+        }
+      }
+    ]
+  }
+}

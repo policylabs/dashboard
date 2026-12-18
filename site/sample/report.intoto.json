@@ -1,0 +1,1484 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha1": "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1"
+      }
+    }
+  ],
+  "predicateType": "https://policylabs.dev/compliance/report/v0",
+  "predicate": {
+    "checker": {
+      "id": "https://carabiner.dev/ampel@v1",
+      "version": "v1.5.1-0.20261217044652-7dfd02a3033b+dirty"
+    },
+    "timeChecked": "2026-12-18T00:16:34.781486844Z",
+    "framework": {
+      "id": "osps-baseline",
+      "title": "Open Source Project Security Baseline",
+      "definition": {}
+    },
+    "profile": "maturity-1",
+    "status": "FAIL",
+    "parameters": {
+      "aliases": [
+        "OSPS"
+      ]
+    },
+    "controls": [
+      {
+        "id": "OSPS-AC-01",
+        "title": "Use MFA for Sensitive Actions",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-AC-01.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-AC-01.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "org.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#org.bundle.json",
+                      "digest": {
+                        "sha256": "4620ef596b74005a3e8eb74d84067287806dc188718de19da5a6da90904311ff"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/org.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When a user attempts to read or modify a sensitive resource in the project's\nauthoritative repository, the system MUST require the user to complete\na multi-factor authentication process."
+          }
+        ],
+        "class": "AC"
+      },
+      {
+        "id": "OSPS-AC-02",
+        "title": "Restrict Collaborator Permissions",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-AC-02.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-AC-02.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "org.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#org.bundle.json",
+                      "digest": {
+                        "sha256": "4620ef596b74005a3e8eb74d84067287806dc188718de19da5a6da90904311ff"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/org.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When a new collaborator is added, the version control system MUST\nrequire manual permission assignment, or restrict the collaborator\npermissions to the lowest available privileges by default."
+          }
+        ],
+        "class": "AC"
+      },
+      {
+        "id": "OSPS-AC-03",
+        "title": "Protect the Primary Branch from Accidental Modification",
+        "status": "FAIL",
+        "items": [
+          {
+            "id": "OSPS-AC-03.01",
+            "status": "FAIL",
+            "assessments": [
+              {
+                "status": "FAIL",
+                "policy": {
+                  "name": "OSPS-AC-03.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "branch.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#branch.bundle.json",
+                      "digest": {
+                        "sha256": "62fe28d7f4de63f6dbb98a06a4bf697e2b1d27b46f82f7b56f9689fe27a383e3"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z",
+                "messages": [
+                  "Direct pushes to the primary branch are not blocked"
+                ]
+              }
+            ],
+            "text": "When a direct commit is attempted on the project's primary branch,\nan enforcement mechanism MUST prevent the change from being applied."
+          },
+          {
+            "id": "OSPS-AC-03.02",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-AC-03.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "branch.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#branch.bundle.json",
+                      "digest": {
+                        "sha256": "62fe28d7f4de63f6dbb98a06a4bf697e2b1d27b46f82f7b56f9689fe27a383e3"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/branch-rules.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When an attempt is made to delete the project's primary branch,\nthe version control system MUST treat this as a sensitive activity\nand require explicit confirmation of intent."
+          }
+        ],
+        "class": "AC"
+      },
+      {
+        "id": "OSPS-AC-04",
+        "title": "Enforce Least Privilege on CI/CD Pipelines",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-AC-04.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When a CI/CD task is executed with no permissions specified, the\nCI/CD system MUST default the task's permissions to the lowest\npermissions granted in the pipeline."
+          },
+          {
+            "id": "OSPS-AC-04.02",
+            "status": "NOT_APPLICABLE",
+            "text": "When a job is assigned permissions in a CI/CD pipeline, the source\ncode or configuration MUST only assign the minimum privileges\nnecessary for the corresponding activity."
+          }
+        ],
+        "class": "AC"
+      },
+      {
+        "id": "OSPS-BR-01",
+        "title": "Prevent Untrusted Input When Building \u0026 Releasing",
+        "status": "SOFTFAIL",
+        "items": [
+          {
+            "id": "OSPS-BR-01.01",
+            "status": "SOFTFAIL",
+            "assessments": [
+              {
+                "status": "SOFTFAIL",
+                "policy": {
+                  "name": "OSPS-BR-01.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "scorecard.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                      "digest": {
+                        "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                      }
+                    },
+                    "predicateType": "https://scorecard.dev/result/v0.1"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z",
+                "messages": [
+                  "A workflow uses an untrusted input in a shell step"
+                ]
+              }
+            ],
+            "text": "When a CI/CD pipeline operates on untrusted metadata, those\nparameters MUST be sanitized and validated prior to use in the\npipeline."
+          },
+          {
+            "id": "OSPS-BR-01.02",
+            "status": "NOT_APPLICABLE",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-BR-01.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "scorecard.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                      "digest": {
+                        "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                      }
+                    },
+                    "predicateType": "https://scorecard.dev/result/v0.1"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "Retired in https://github.com/ossf/security-baseline/pull/443"
+          },
+          {
+            "id": "OSPS-BR-01.03",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-BR-01.03"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "scorecard.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                      "digest": {
+                        "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                      }
+                    },
+                    "predicateType": "https://scorecard.dev/result/v0.1"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When a CI/CD pipeline operates on untrusted code snapshots, it MUST\nprevent access to privileged CI/CD credentials and assets."
+          },
+          {
+            "id": "OSPS-BR-01.04",
+            "status": "NOT_APPLICABLE",
+            "text": "CI/CD pipelines which accept trusted collaborator input MUST sanitize and\nvalidate that input prior to use in the pipeline."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-BR-02",
+        "title": "Assign Unique Version Identifiers",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-BR-02.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When an official release is created, that release MUST be assigned a\nunique version identifier."
+          },
+          {
+            "id": "OSPS-BR-02.02",
+            "status": "NOT_APPLICABLE",
+            "text": "When an official release is created, all assets within that release\nMUST be clearly associated with the release identifier or another\nunique identifier for the asset."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-BR-03",
+        "title": "Use Encrypted Channels for Development \u0026 Release Activity",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-BR-03.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-BR-03.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "scorecard.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                      "digest": {
+                        "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                      }
+                    },
+                    "predicateType": "https://scorecard.dev/result/v0.1"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When the project lists a URI as an official project channel, that URI\nMUST be exclusively delivered using encrypted channels."
+          },
+          {
+            "id": "OSPS-BR-03.02",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-BR-03.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "scorecard.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                      "digest": {
+                        "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                      }
+                    },
+                    "predicateType": "https://scorecard.dev/result/v0.1"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When the project lists a URI as an official distribution channel,\nthat channel MUST be protected from adversary-in-the-middle\nattacks using cryptographically authenticated channels."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-BR-04",
+        "title": "Publish Change Log With Release",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-BR-04.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When an official release is created, that release MUST contain\na descriptive log of functional and security\nmodifications."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-BR-05",
+        "title": "Use Standardized Dependency Management Tools",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-BR-05.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When a build and release pipeline ingests dependencies, it MUST\nuse standardized tooling where available."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-BR-06",
+        "title": "Include Signatures and Hashes With Release",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-BR-06.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When an official release is created, that release MUST be signed or\naccounted for in a signed manifest including each asset's\ncryptographic hashes."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-BR-07",
+        "title": "Secure Secrets and Credentials",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-BR-07.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-BR-07.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "scorecard.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#scorecard.bundle.json",
+                      "digest": {
+                        "sha256": "59c97b6a827b75c1f01a4bf2f2969fc7f3c725c8de4185a046c56d069dcf5801"
+                      }
+                    },
+                    "predicateType": "https://scorecard.dev/result/v0.1"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "The project MUST prevent the unintentional storage of unencrypted sensitive data, such as secrets and credentials, in the version control system."
+          },
+          {
+            "id": "OSPS-BR-07.02",
+            "status": "NOT_APPLICABLE",
+            "text": "The project MUST define a policy for managing secrets and credentials used by the project. The policy should include guidelines for storing, accessing, and rotating secrets and credentials."
+          }
+        ],
+        "class": "BR"
+      },
+      {
+        "id": "OSPS-DO-01",
+        "title": "Publish User Guides for Basic Functionality",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-DO-01.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-DO-01.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "si.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                      "digest": {
+                        "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                      }
+                    },
+                    "predicateType": "https://github.com/ossf/security-insights-spec"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When the project has made a release, the project documentation MUST\ninclude user guides for all basic functionality."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-DO-02",
+        "title": "Provide Mechanisms for Reporting Defects",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-DO-02.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-DO-02.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "si.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                      "digest": {
+                        "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                      }
+                    },
+                    "predicateType": "https://github.com/ossf/security-insights-spec"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "When the project has made a release, the project documentation MUST\ninclude a guide for reporting defects."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-DO-03",
+        "title": "Publish Provenance Verification Instructions",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-DO-03.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\ncontain instructions to verify the integrity and authenticity of the\nrelease assets."
+          },
+          {
+            "id": "OSPS-DO-03.02",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\ncontain instructions to verify the expected identity of the person or\nprocess authoring the software release."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-DO-04",
+        "title": "Publish Support Scope and Duration",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-DO-04.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\ninclude a descriptive statement about the scope and duration of\nsupport for each release."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-DO-05",
+        "title": "Document Security Update Scope and Duration",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-DO-05.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\nprovide a descriptive statement when releases or versions will no\nlonger receive security updates."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-DO-06",
+        "title": "Publish Dependency Management Policy",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-DO-06.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\ninclude a description of how the project selects, obtains, and tracks\nits dependencies."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-DO-07",
+        "title": "Provide Instructions on How to Build From Source",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-DO-07.01",
+            "status": "NOT_APPLICABLE",
+            "text": "The project documentation MUST\ninclude instructions on how to build the software, including required\nlibraries, frameworks, SDKs, and dependencies."
+          }
+        ],
+        "class": "DO"
+      },
+      {
+        "id": "OSPS-GV-01",
+        "title": "Publish Project Roles and Responsibilities",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-GV-01.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST include a list of\nproject members with access to sensitive resources."
+          },
+          {
+            "id": "OSPS-GV-01.02",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST include descriptions of\nthe roles and responsibilities for members of the project."
+          }
+        ],
+        "class": "GV"
+      },
+      {
+        "id": "OSPS-GV-02",
+        "title": "Provide Public Discussion Mechanisms",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-GV-02.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-GV-02.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "si.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                      "digest": {
+                        "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                      }
+                    },
+                    "predicateType": "https://github.com/ossf/security-insights-spec"
+                  },
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the project MUST have one or more mechanisms for public\ndiscussions about proposed changes and usage obstacles."
+          }
+        ],
+        "class": "GV"
+      },
+      {
+        "id": "OSPS-GV-03",
+        "title": "Publish Contribution Guide",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-GV-03.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-GV-03.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "si.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                      "digest": {
+                        "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                      }
+                    },
+                    "predicateType": "https://github.com/ossf/security-insights-spec"
+                  },
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the project documentation MUST include an explanation\nof the contribution process."
+          },
+          {
+            "id": "OSPS-GV-03.02",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST include a guide for code\ncontributors that includes requirements for acceptable contributions."
+          }
+        ],
+        "class": "GV"
+      },
+      {
+        "id": "OSPS-GV-04",
+        "title": "Require Formal Review of Permission Grants",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-GV-04.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST have a policy that code\ncollaborators are reviewed prior to granting escalated permissions to\nsensitive resources."
+          }
+        ],
+        "class": "GV"
+      },
+      {
+        "id": "OSPS-LE-01",
+        "title": "Require Code Contributors to Assert Right to Commit",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-LE-01.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the version control system MUST require all code\ncontributors to assert that they are legally authorized to make the\nassociated contributions on every commit."
+          }
+        ],
+        "class": "LE"
+      },
+      {
+        "id": "OSPS-LE-02",
+        "title": "Ensure Project Licenses are Fully Open Source",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-LE-02.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-LE-02.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  },
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the license for the source code MUST meet the OSI Open\nSource Definition or the FSF Free Software Definition."
+          },
+          {
+            "id": "OSPS-LE-02.02",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-LE-02.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  },
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the license for the released software assets MUST meet\nthe OSI Open Source Definition or the FSF Free Software Definition."
+          }
+        ],
+        "class": "LE"
+      },
+      {
+        "id": "OSPS-LE-03",
+        "title": "Maintain and Release Licenses in a Well Known Location",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-LE-03.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-LE-03.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  },
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the license for the source code MUST be maintained in\nthe corresponding repository's LICENSE file, COPYING file,\nLICENSES/ directory, or LICENSE/ directory."
+          },
+          {
+            "id": "OSPS-LE-03.02",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-LE-03.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  },
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the license for the released software assets MUST be\nincluded in the released source code, or in a LICENSE file, COPYING\nfile, or LICENSE/ directory alongside the corresponding release\nassets."
+          }
+        ],
+        "class": "LE"
+      },
+      {
+        "id": "OSPS-QA-01",
+        "title": "Publish Source Code and Change History",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-QA-01.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-QA-01.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  },
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the project's source code repository MUST be publicly\nreadable at a static URL."
+          },
+          {
+            "id": "OSPS-QA-01.02",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-QA-01.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  },
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "The version control system MUST contain a publicly readable record of\nall changes made, who made the changes, and when the changes were\nmade."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-QA-02",
+        "title": "Publish Software Dependencies",
+        "status": "NOT_EVALUATED",
+        "items": [
+          {
+            "id": "OSPS-QA-02.01",
+            "status": "NOT_EVALUATED",
+            "text": "When the package management system supports it, the source code\nrepository MUST contain a dependency list that accounts for the direct\nlanguage dependencies."
+          },
+          {
+            "id": "OSPS-QA-02.02",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, all compiled released software\nassets MUST be delivered with a software bill of materials."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-QA-03",
+        "title": "Address Pass/Fail Checks Before Accepting Changes",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-QA-03.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When a commit is made to the primary branch, any automated status\nchecks for commits MUST pass or be manually bypassed."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-QA-04",
+        "title": "Enforce Security Requirements on All Codebases",
+        "status": "PASS",
+        "items": [
+          {
+            "id": "OSPS-QA-04.01",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-QA-04.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  },
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "Projects with multiple repositories MUST document a list of codebases\nthat are part of the project."
+          },
+          {
+            "id": "OSPS-QA-04.02",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release comprising multiple source code\nrepositories, all subprojects MUST enforce security requirements that\nare as strict or stricter than the primary codebase."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-QA-05",
+        "title": "Prevent Executables in the Codebase",
+        "status": "PARTIAL",
+        "items": [
+          {
+            "id": "OSPS-QA-05.01",
+            "status": "NOT_EVALUATED",
+            "text": "While active, the version control system MUST NOT contain generated\nexecutable artifacts."
+          },
+          {
+            "id": "OSPS-QA-05.02",
+            "status": "PASS",
+            "assessments": [
+              {
+                "status": "PASS",
+                "policy": {
+                  "name": "OSPS-QA-05.02"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "repo.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#repo.bundle.json",
+                      "digest": {
+                        "sha256": "809bd0806ca40c5b573297b10ca880797033df18e5703bca45f403e26357ce86"
+                      }
+                    },
+                    "predicateType": "http://github.com/carabiner-dev/snappy/specs/repo.yaml"
+                  },
+                  {
+                    "attestation": {
+                      "name": "spdx.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#spdx.bundle.json",
+                      "digest": {
+                        "sha256": "945bd60efb71caa630194dcb878db4fbe9d6662ac77a0452ff3ccb8458a94ea8"
+                      }
+                    },
+                    "predicateType": "https://spdx.dev/Document"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z"
+              }
+            ],
+            "text": "While active, the version control system MUST NOT contain unreviewable\nbinary artifacts."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-QA-06",
+        "title": "Use Automated Testing in CI/CD Pipelines",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-QA-06.01",
+            "status": "NOT_APPLICABLE",
+            "text": "Prior to a commit being accepted, the project's CI/CD pipelines MUST\nrun at least one automated test suite to ensure the changes meet\nexpectations."
+          },
+          {
+            "id": "OSPS-QA-06.02",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, project's documentation MUST clearly document when and\nhow tests are run."
+          },
+          {
+            "id": "OSPS-QA-06.03",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project's documentation MUST include a policy that\nall major changes to the software produced by the project should add\nor update tests of the functionality in an automated test suite."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-QA-07",
+        "title": "Require Merge Approvals",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-QA-07.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When a commit is made to the primary branch, the project's version\ncontrol system MUST require at least one non-author human approval of the\nchanges before merging."
+          }
+        ],
+        "class": "QA"
+      },
+      {
+        "id": "OSPS-SA-01",
+        "title": "Publish Design Descriptions of System Actors and Actions",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-SA-01.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\ninclude design documentation demonstrating all actions and actors\nwithin the system."
+          }
+        ],
+        "class": "SA"
+      },
+      {
+        "id": "OSPS-SA-02",
+        "title": "Publish External Interface Descriptions",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-SA-02.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project documentation MUST\ninclude descriptions of all external software interfaces of the\nreleased software assets."
+          }
+        ],
+        "class": "SA"
+      },
+      {
+        "id": "OSPS-SA-03",
+        "title": "Maintain a Project Security Assessment",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-SA-03.01",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project MUST perform a\nsecurity assessment to understand the most likely and impactful\npotential security problems that could occur within the software."
+          },
+          {
+            "id": "OSPS-SA-03.02",
+            "status": "NOT_APPLICABLE",
+            "text": "When the project has made a release, the project MUST perform a threat\nmodeling and attack surface analysis to understand and protect against\nattacks on critical code paths, functions, and interactions within the\nsystem."
+          }
+        ],
+        "class": "SA"
+      },
+      {
+        "id": "OSPS-VM-01",
+        "title": "Publish Coordinated Vulnerability Disclosure Policy",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-VM-01.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST\ninclude a policy for coordinated vulnerability disclosure (CVD), with a clear\ntimeframe for response."
+          }
+        ],
+        "class": "VM"
+      },
+      {
+        "id": "OSPS-VM-02",
+        "title": "Publish Contacts and Process for Reporting Vulnerabilities.",
+        "status": "FAIL",
+        "items": [
+          {
+            "id": "OSPS-VM-02.01",
+            "status": "FAIL",
+            "assessments": [
+              {
+                "status": "FAIL",
+                "policy": {
+                  "name": "OSPS-VM-02.01"
+                },
+                "evidence": [
+                  {
+                    "attestation": {
+                      "name": "si.bundle.json",
+                      "uri": "jsonl:attestations.jsonl#si.bundle.json",
+                      "digest": {
+                        "sha256": "06a0182fe1a221ef7cdf9b9602f82b44aad3020c79010598ab42b413b7a50a5a"
+                      }
+                    },
+                    "predicateType": "https://github.com/ossf/security-insights-spec"
+                  }
+                ],
+                "source": {
+                  "attestation": {
+                    "digest": {
+                      "sha256": "e9daea24b982dc78d4412fdc23b5764d7ccfedf42e4d4326e33dfd599640e8a2",
+                      "sha512": "3c1cf8a76f136ad41b8c313ec2ba676ad78a25cd35c991f60b35024fc0fa94253bd1053d2bcc779075aa0dccd1b27d6bfbaa76949af65070c4c44c307c231b0f"
+                    }
+                  },
+                  "predicateType": "https://carabiner.dev/ampel/resultset/v0"
+                },
+                "time": "2026-12-14T09:30:00Z",
+                "messages": [
+                  "No security contacts found"
+                ]
+              }
+            ],
+            "text": "While active, the project documentation MUST contain\nsecurity contacts."
+          }
+        ],
+        "class": "VM"
+      },
+      {
+        "id": "OSPS-VM-03",
+        "title": "Maintain Private Vulnerability Reporting Process",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-VM-03.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST\nprovide a means for private vulnerability reporting directly to\nthe security contacts within the project."
+          }
+        ],
+        "class": "VM"
+      },
+      {
+        "id": "OSPS-VM-04",
+        "title": "Publish Discovered Vulnerabilities",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-VM-04.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST\npublicly publish data about discovered vulnerabilities."
+          },
+          {
+            "id": "OSPS-VM-04.02",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, any vulnerabilities in the\nsoftware components not affecting the project MUST be accounted for\nin a VEX document, augmenting the vulnerability report with\nnon-exploitability details."
+          }
+        ],
+        "class": "VM"
+      },
+      {
+        "id": "OSPS-VM-05",
+        "title": "Publish and Enforce a Dependency Remediation Policy",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-VM-05.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST include a policy that\ndefines a threshold for remediation of SCA findings related to\nvulnerabilities and licenses."
+          },
+          {
+            "id": "OSPS-VM-05.02",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST include a policy to\naddress SCA violations prior to any release."
+          },
+          {
+            "id": "OSPS-VM-05.03",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, all changes to the project's codebase MUST be\nautomatically evaluated against a documented policy for malicious\ndependencies and known vulnerabilities in dependencies, then blocked\nin the event of violations, except when declared and suppressed as\nnon-exploitable."
+          }
+        ],
+        "class": "VM"
+      },
+      {
+        "id": "OSPS-VM-06",
+        "title": "Publish and Enforce an Application Security Testing Policy",
+        "status": "NOT_APPLICABLE",
+        "items": [
+          {
+            "id": "OSPS-VM-06.01",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, the project documentation MUST include a policy that\ndefines a threshold for remediation of SAST findings."
+          },
+          {
+            "id": "OSPS-VM-06.02",
+            "status": "NOT_APPLICABLE",
+            "text": "While active, all changes to the project's codebase MUST be\nautomatically evaluated against a documented policy for security\nweaknesses and blocked in the event of violations except when declared\nand suppressed as non-exploitable."
+          }
+        ],
+        "class": "VM"
+      }
+    ]
+  }
+}
