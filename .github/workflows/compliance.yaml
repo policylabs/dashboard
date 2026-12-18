@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+---
+name: compliance
+
+# Tells how the repository stands against the OSPS Baseline, at every push
+# to main: the evidence about the repository is gathered and evaluated, and
+# the compliance report that comes out is signed and pushed to the
+# attestation store. The dashboard this repository publishes then shows the
+# report of the commit: the job links to it in its summary.
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  osps-baseline:
+    permissions:
+      id-token: write     # To sign the attestations keyless
+      attestations: write # To push the results and the report to the attestation store
+      contents: read
+      actions: read       # Asked for by the workflow, to read other workflow runs
+    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@a66fe7a4f0fba27199ee0f512c4bd4c3c5540374 # main
+    with:
+      branch: main
+      # The repository has no workflow computing its SLSA source provenance
+      slsa-source-workflow: ''
