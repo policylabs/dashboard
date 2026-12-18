@@ -179,6 +179,154 @@ svg path {
   box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
 }
 
+.logo-link {
+  display: block;
+  border-radius: 4px;
+}
+
+/* Home: what report to open */
+
+.at-home .bar {
+  display: none;
+}
+
+.home {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14vh 24px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.home-title img {
+  display: block;
+  width: min(490px, 78vw);
+  height: auto;
+}
+
+.home-lead {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.home-form {
+  width: 100%;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.home-field {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  background: var(--paper);
+  border: 1px solid #cfcbc1;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 5%);
+}
+
+.home-field:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(255 180 0 / 45%);
+}
+
+.home-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.home-input::placeholder {
+  color: #77746d;
+}
+
+.home-open {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--gold);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-places {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-place {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid #cfcbc1;
+  border-radius: 999px;
+  background: var(--paper);
+  color: #4a4a4a;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-place[aria-checked="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.home-hint {
+  max-width: 520px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.home-error {
+  color: var(--bad);
+  font-weight: 500;
+}
+
+.home-error:empty {
+  display: none;
+}
+
+.home-sample {
+  padding-top: 8px;
+  font-size: 14px;
+}
+
+.home-open:focus-visible,
+.home-place:focus-visible,
+.logo-link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (width <= 560px) {
+  .home {
+    padding-top: 8vh;
+  }
+
+  .home-field {
+    flex-direction: column;
+  }
+}
+
 /* Verdict */
 
 .hero {

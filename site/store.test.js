@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { PREDICATE_TYPE } from "./report.js";
 import { statementOf } from "./signature.js";
-import { bundles, jsonl, latestReport } from "./store.js";
+import { bundles, jsonl, latestAmong, latestReport, noteBundles } from "./store.js";
 
 const compressed = readFileSync(
   new URL("../verifier/internal/verify/testdata/workflow.bundle.json.sn", import.meta.url),
@@ -65,4 +65,15 @@ test("latestReport picks the compliance report checked last", () => {
 test("latestReport: no report among the attestations", () => {
   assert.throws(() => latestReport({ attestations: [{ bundle: null, bundle_snappy: compressed }] }), /no compliance report/);
   assert.throws(() => latestReport({ attestations: [] }), /no compliance report/);
+});
+
+test("noteBundles reads a note a line at a time", () => {
+  const first = JSON.stringify(bundle("https://example.com/a"));
+  const report = JSON.stringify(bundle(PREDICATE_TYPE, { timeChecked: "2026-12-14T10:00:00Z", status: "PASS" }));
+  const got = noteBundles(`${first}\nnot json\n\n  \n"a string"\n${report}`);
+
+  assert.deepEqual(got, [first, report]);
+  assert.deepEqual(noteBundles(""), []);
+  assert.equal(latestAmong(got).text, report);
+  assert.throws(() => latestAmong([first]), /no compliance report/);
 });

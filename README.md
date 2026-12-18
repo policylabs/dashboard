@@ -26,12 +26,19 @@ node's own test runner: there is nothing to install.
 
 ## Links to reports
 
+With no report in its address the page is the home page, which asks for
+one: where it is kept (the git notes of a commit, a GitHub release or
+GitHub's attestation store) and what names it there, written
+`owner/repo@ref` or pasted as the address of a page of GitHub.
+
 The address of the page says which report it shows, so a link to the page
 is a link to a report. The "Copy link" button of a report gives its link.
 
 | Address | Report |
 | --- | --- |
-| `/` | The sample that ships with the site. |
+| `/` | None: the home page. |
+| `/?sample` | The sample that ships with the site. |
+| `/?repo=OWNER/REPO&note=COMMIT` | The compliance report in the git notes of a commit, by its full hash. When the note has several, the one checked last. Read from GitHub itself. |
 | `/?url=URL` | The attestation at an https URL that lets other sites read it, as `raw.githubusercontent.com` does. |
 | `/?repo=OWNER/REPO&release=TAG&asset=FILE` | A file attached to a GitHub release, read through the proxy. |
 | `/?repo=OWNER/REPO&digest=ALGO:HEX` | The compliance report GitHub's attestation store has for a digest: the `sha1` of a commit, the `sha256` of a file. When it has several, the one checked last. Also through the proxy. |
@@ -52,10 +59,11 @@ the guidance of their policies. When the page finds those results it shows
 the guidance with each requirement and lists, for the maintainers of the
 project, all there is to do.
 
-It finds them for the sample, which ships with its results, and for a
-report of the attestation store, which keeps the results by the same
-digest. Nothing says where the results of a report at an address or in a
-release are, so those show none.
+It finds them for the sample, which ships with its results, for a report
+of the attestation store, which keeps the results by the same digest, and
+for one of the notes of a commit, which hold them beside the report.
+Nothing says where the results of a report at an address or in a release
+are, so those show none.
 
 ## The names of the framework
 
@@ -82,11 +90,12 @@ The footer hands over the report attestation as it was loaded. For a
 report of the attestation store it also offers every attestation the store
 has for the same digest, in one file with a bundle a line: the evidence
 the policies looked at, their results and the report. The proxy reads one
-page of the store, so that is at most 30 of them.
+page of the store, so that is at most 30 of them. For a report of the
+notes of a commit it offers all the note holds.
 
 ## The sample report
 
-With no report in its address, the page shows the one in `site/sample/`.
+At `/?sample` the page shows the report in `site/sample/`.
 The project in it is made up, the report is real: `report.intoto.json` is
 what `ampel compliance check` wrote for the results in
 `results.intoto.json`, against maturity level 1 of the

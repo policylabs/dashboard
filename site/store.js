@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// Reads what the proxy answers for the attestations GitHub stores of a
-// digest, and picks the compliance report among them. Nothing here
+// Reads the attestations kept together for a subject, in GitHub's
+// attestation store or in the git notes of a commit, and picks the
+// compliance report among them. Nothing here
 // touches the DOM or the network, so it runs under node for the tests.
 
 import { PREDICATE_TYPE } from "./report.js";
@@ -25,6 +26,19 @@ export function bundles(listing) {
   });
 }
 
+// noteBundles returns the attestations of the git note of a commit, each
+// as the text of its line: a note keeps one a line, as JSON. Lines that
+// are not JSON are left out, as the tools that read notes do.
+export function noteBundles(note) {
+  return note.split("\n").filter((line) => {
+    try {
+      return typeof JSON.parse(line) === "object";
+    } catch {
+      return false;
+    }
+  });
+}
+
 // jsonl returns the attestations of a listing as one file, a bundle a
 // line: the form attestation tools read a set of them in.
 export function jsonl(listing) {
@@ -38,8 +52,14 @@ export function jsonl(listing) {
 // is checked again every time it changes. It also tells how many there
 // were. It throws when the listing has none.
 export function latestReport(listing) {
+  return latestAmong(bundles(listing));
+}
+
+// latestAmong does as latestReport, of attestations given as the text of
+// each.
+export function latestAmong(texts) {
   const reports = [];
-  for (const text of bundles(listing)) {
+  for (const text of texts) {
     let statement;
     try {
       statement = statementOf(JSON.parse(text));

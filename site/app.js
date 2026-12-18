@@ -9,10 +9,11 @@
 
 import { TONES, about, groupNote, named, subjectName, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
+import { PLACES, reference } from "./home.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
-import { downloadURL, evidenceURL, fetchURL, label, parse, query, repository, resultsURL } from "./source.js";
-import { bundles, jsonl, latestReport } from "./store.js";
+import { downloadURL, evidenceURL, fetchURL, label, noteURLs, parse, query, repository, resultsURL } from "./source.js";
+import { bundles, jsonl, latestAmong, latestReport, noteBundles } from "./store.js";
 import { frameworkNames, verify } from "./verifier.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -31,13 +32,29 @@ load().catch((err) => {
 
 async function load() {
   const source = parse(location.search);
-  let text = await fetchReport(fetchURL(source, PROXY_URL));
+  if (source.kind === "home") {
+    showHome();
+    return;
+  }
+  let text;
   let others = 0;
-  if (source.kind === "attestation") {
-    // The store answers with every report of the digest.
-    const latest = latestReport(parseJSON(text));
+  // Every attestation kept with the report, when the source hands them
+  // over together.
+  let kept = null;
+  if (source.kind === "note") {
+    // A note has all there is of its commit.
+    kept = noteBundles(await fetchNote(source));
+    const latest = latestAmong(kept);
     text = latest.text;
     others = latest.count - 1;
+  } else {
+    text = await fetchReport(fetchURL(source, PROXY_URL));
+    if (source.kind === "attestation") {
+      // The store answers with every report of the digest.
+      const latest = latestReport(parseJSON(text));
+      text = latest.text;
+      others = latest.count - 1;
+    }
   }
   const signature = h("div", { class: "signature", "aria-live": "polite" });
   showSignature(signature, null);
@@ -45,7 +62,7 @@ async function load() {
   // The report goes on the page first: the verifier is slow to arrive
   // and what it concludes is shown when it does.
   const view = summarize(statementOf(parseJSON(text)));
-  const showGuidance = render(view, { source, text, others }, signature);
+  const showGuidance = render(view, { source, text, others, kept }, signature);
 
   // Neither waits for the other: the guidance is a fetch away, the
   // verifier much further.
@@ -55,7 +72,7 @@ async function load() {
       (err) => showSignature(signature, err),
     ),
     // Without the results the page says how things are, not what to do.
-    loadGuidance(source).then(showGuidance, () => {}),
+    loadGuidance(source, kept).then(showGuidance, () => {}),
     // Without the definition the parts of the framework keep their ids.
     loadNames(view).then(
       (names) => names && showNames(named(view, names), names.changed),
@@ -87,9 +104,83 @@ function showNames(view, changed) {
   }
 }
 
+// showHome shows the page that asks which report to open: where it is
+// kept, and what names it there.
+function showHome() {
+  document.body.classList.add("at-home");
+  document.title = "Compliance reports · PolicyLabs";
+
+  let place = PLACES[0];
+  const input = h("input", {
+    type: "text",
+    class: "home-input mono",
+    autocomplete: "off",
+    autocapitalize: "off",
+    spellcheck: "false",
+    "aria-label": "The repository and what to look at in it",
+    "aria-describedby": "home-hint home-error",
+  });
+  const hint = h("p", { id: "home-hint", class: "home-hint" });
+  const error = h("p", { id: "home-error", class: "home-error", role: "alert" });
+
+  const buttons = PLACES.map((p) => {
+    const button = h("button", { type: "button", role: "radio", class: "home-place" }, p.label);
+    button.addEventListener("click", () => {
+      choose(p);
+      input.focus();
+    });
+    return button;
+  });
+  const choose = (chosen) => {
+    place = chosen;
+    buttons.forEach((button, i) => button.setAttribute("aria-checked", String(PLACES[i] === chosen)));
+    input.placeholder = chosen.placeholder;
+    hint.textContent = chosen.hint;
+    error.textContent = "";
+  };
+
+  const form = h(
+    "form",
+    { class: "home-form", novalidate: "" },
+    h("div", { class: "home-field" }, input, h("button", { type: "submit", class: "home-open" }, "Open report")),
+    h("div", { class: "home-places", role: "radiogroup", "aria-label": "Where the report is kept" }, ...buttons),
+    hint,
+    error,
+  );
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      location.assign(shareLink(reference(place.kind, input.value)));
+    } catch (err) {
+      error.textContent = err.message;
+      input.focus();
+    }
+  });
+  input.addEventListener("input", () => {
+    error.textContent = "";
+  });
+
+  main.replaceChildren(
+    h(
+      "section",
+      { class: "home" },
+      h("h1", { class: "home-title" }, h("img", { src: "img/policylabs.svg", alt: "PolicyLabs", width: "490", height: "80" })),
+      h("p", { class: "home-lead" }, "See how a project measures up against a security framework."),
+      form,
+      h("p", { class: "home-sample" }, h("a", { href: query({ kind: "sample" }) }, "See a sample report")),
+    ),
+  );
+  choose(place);
+  input.focus();
+}
+
 // loadGuidance fetches the results the report was drawn from and returns
 // what their policies say to do, or null when the source has none.
-async function loadGuidance(source) {
+async function loadGuidance(source, kept) {
+  if (kept) {
+    // The results are among what came with the report.
+    return guidance(kept.map((text) => statementOf(parseJSON(text))));
+  }
   const url = resultsURL(source, PROXY_URL);
   if (!url) {
     return null;
@@ -98,6 +189,22 @@ async function loadGuidance(source) {
   const attestations = source.kind === "attestation" ? bundles(fetched).map(parseJSON) : [fetched];
   return guidance(attestations.map(statementOf));
 }
+
+// fetchNote reads the git note of the commit of a source. A note is in one
+// of two places, see noteURLs.
+async function fetchNote(source) {
+  const tries = await Promise.allSettled(noteURLs(source).map(fetchReport));
+  const found = tries.find((t) => t.status === "fulfilled");
+  if (found) {
+    return found.value;
+  }
+  if (tries.every((t) => t.reason.message === NOTHING_THERE)) {
+    throw new Error("the commit has no notes in the repository");
+  }
+  throw tries.find((t) => t.reason.message !== NOTHING_THERE).reason;
+}
+
+const NOTHING_THERE = "there is nothing at its address";
 
 async function fetchReport(url) {
   let res;
@@ -109,7 +216,7 @@ async function fetchReport(url) {
     throw new Error("its address could not be read from this page");
   }
   if (!res.ok) {
-    throw new Error(res.status === 404 ? "there is nothing at its address" : `fetching it answered ${res.status}`);
+    throw new Error(res.status === 404 ? NOTHING_THERE : `fetching it answered ${res.status}`);
   }
   return res.text();
 }
@@ -448,7 +555,7 @@ function block(title, paragraphs) {
   return h("div", { class: "block" }, h("h3", {}, title), ...paragraphs.map((p) => h("p", {}, p)));
 }
 
-function footer(view, { source, text, others }) {
+function footer(view, { source, text, others, kept }) {
   const parts = [
     `Loaded from ${label(source)}`,
     others > 0 && `the latest of ${others + 1} reports`,
@@ -460,22 +567,31 @@ function footer(view, { source, text, others }) {
   const download = document.getElementById("download");
   download.href = downloadURL(source) || URL.createObjectURL(new Blob([text], { type: "application/json" }));
   download.download = downloadURL(source) ? "" : "compliance-report.sigstore.json";
-  downloadAll(source, download);
+  downloadAll(source, download, kept);
   document.getElementById("evidence").hidden = false;
 }
 
 // downloadAll offers every attestation the source has for the subject,
 // when it has them: the report is then one of them, and its own download
 // steps back.
-function downloadAll(source, single) {
-  const url = evidenceURL(source, PROXY_URL);
-  if (!url) {
+function downloadAll(source, single, kept) {
+  const url = kept ? "" : evidenceURL(source, PROXY_URL);
+  if (!url && !kept) {
     return;
   }
   const button = document.getElementById("download-all");
   const note = document.getElementById("download-note");
   single.classList.add("quiet");
   button.hidden = false;
+
+  if (kept) {
+    // They came with the report.
+    button.addEventListener("click", () => {
+      save(kept.map((text) => `${text}\n`).join(""), `attestations-${source.commit.slice(0, 12)}.jsonl`);
+      note.textContent = `${kept.length} ${kept.length === 1 ? "attestation" : "attestations"} downloaded.`;
+    });
+    return;
+  }
 
   // Fetched when asked for: most readers never do.
   button.addEventListener("click", async () => {

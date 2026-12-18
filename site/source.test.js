@@ -4,20 +4,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { downloadURL, evidenceURL, fetchURL, label, parse, query, repository, resultsURL } from "./source.js";
+import { downloadURL, evidenceURL, fetchURL, label, noteURLs, parse, query, repository, resultsURL } from "./source.js";
 
 const PROXY = "https://proxy.example/";
 
-test("no query is the sample", () => {
-  const source = parse("");
+test("no query is the home page, which has no report", () => {
+  assert.deepEqual(parse(""), { kind: "home" });
+  assert.deepEqual(parse("?utm_source=x"), { kind: "home" });
+  assert.equal(query({ kind: "home" }), "");
+});
+
+test("the sample that ships with the site", () => {
+  const source = parse("?sample");
   assert.deepEqual(source, { kind: "sample" });
+  assert.deepEqual(parse("?sample=1&utm_source=x"), source);
   assert.equal(fetchURL(source, ""), "sample/report.intoto.json");
   assert.equal(downloadURL(source), "sample/report.intoto.json");
-  assert.equal(query(source), "");
+  assert.equal(query(source), "?sample");
+  assert.deepEqual(parse(query(source)), source);
   assert.equal(resultsURL(source, ""), "sample/results.intoto.json");
   assert.equal(repository(source), "");
   assert.equal(evidenceURL(source, PROXY), "");
-  assert.deepEqual(parse("?utm_source=x"), { kind: "sample" });
 });
 
 test("url: an attestation at an address", () => {
@@ -77,6 +84,26 @@ test("attestation: the report GitHub stores for a digest, through the proxy", ()
 
   assert.equal(parse(`?repo=acme/widget&digest=sha256:${"0".repeat(64)}`).kind, "attestation");
   for (const q of ["?repo=acme/widget&digest=abc", `?repo=acme/widget&digest=sha1:${"0".repeat(64)}`, `?digest=${commit}`]) {
+    assert.throws(() => parse(q), /the link names no/, q);
+  }
+});
+
+test("note: the report in the git notes of a commit, read from GitHub", () => {
+  const commit = "ab".repeat(20);
+  const source = parse(`?repo=acme/widget&note=${commit.toUpperCase()}`);
+
+  assert.deepEqual(source, { kind: "note", owner: "acme", repo: "widget", commit });
+  assert.deepEqual(noteURLs(source), [
+    `https://raw.githubusercontent.com/acme/widget/refs/notes/commits/${commit}`,
+    `https://raw.githubusercontent.com/acme/widget/refs/notes/commits/ab/${commit.slice(2)}`,
+  ]);
+  assert.equal(downloadURL(source), "");
+  assert.equal(repository(source), "acme/widget");
+  assert.equal(label(source), `the notes of commit ${commit} in acme/widget on GitHub`);
+  assert.equal(query(source), `?repo=acme%2Fwidget&note=${commit}`);
+  assert.deepEqual(parse(query(source)), source);
+
+  for (const q of ["?repo=acme/widget&note=main", `?repo=acme/widget&note=${commit.slice(0, 7)}`, `?note=${commit}`]) {
     assert.throws(() => parse(q), /the link names no/, q);
   }
 });
