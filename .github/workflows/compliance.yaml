@@ -23,7 +23,7 @@ jobs:
       attestations: write # To push the results and the report to the attestation store
       contents: read
       actions: read       # Asked for by the workflow, to read other workflow runs
-    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@570ccdbcd57d9eeb72f9cc14244624f2d8565a73 # main
+    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@80408f2133fa2f8b87be46fbcc6bfcf17a2d2c46 # main
     with:
       branch: main
       # The repository has no workflow computing its SLSA source provenance
