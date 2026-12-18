@@ -40,8 +40,11 @@ export function guidance(statements) {
       for (const result of results) {
         add(result?.policy?.id, adviceOf(result));
       }
-      if (advice.length === 0 && group?.status !== "PASS" && group?.Error) {
-        advice.push({ problem: group.Error, fix: "" });
+      // The error of a group is a message and its guidance. It was once a
+      // string, under another name: results written then are still read.
+      const problem = group?.error?.message ?? group?.Error ?? "";
+      if (advice.length === 0 && group?.status !== "PASS" && problem) {
+        advice.push({ problem, fix: group?.error?.guidance ?? "" });
       }
       add(group?.group?.id, advice);
     }
@@ -72,26 +75,48 @@ function groupsOf(statement) {
   return statement?.predicateType === RESULT_SET_TYPE ? (statement.predicate?.groups ?? []) : [];
 }
 
-// adviceFor returns what the policies say to do about a requirement of the
-// report: [{ problem, fix }], one for each thing that did not hold, with
-// no duplicates. The fix is empty when the policy only says what is wrong.
-// It is empty for a requirement that is met, and for one the results say
-// nothing about.
+// adviceFor returns what there is to do about a requirement of the report:
+// [{ problem, fix }], one for each thing that did not hold, with no
+// duplicates. The fix is empty when all that is known is what is wrong, and
+// the problem when a fix is not about one thing. It is empty for a
+// requirement that is met, and for one nothing is said about.
+//
+// The report itself says what to do when the checker that wrote it carried
+// the guidance over: for something made of several policies, that guidance
+// was written knowing how they combine, so it is the one to show. The
+// results still say what was wrong: their problems are kept, with their
+// own fix only when the report gives the same one. A report with no
+// guidance leaves it all to the results.
 export function adviceFor(requirement, index) {
   if (requirement.tone !== "bad" && requirement.tone !== "warn") {
     return [];
   }
   const seen = new Set();
   const advice = [];
-  for (const assessment of requirement.assessments) {
-    for (const item of index.get(assessment.policy) ?? []) {
-      const key = `${item.problem}\n${item.fix}`;
-      if ((item.problem || item.fix) && !seen.has(key)) {
-        seen.add(key);
-        advice.push(item);
-      }
+  const add = (problem, fix) => {
+    const key = `${problem}\n${fix}`;
+    if ((problem || fix) && !seen.has(key)) {
+      seen.add(key);
+      advice.push({ problem, fix });
+    }
+  };
+  const fromResults = requirement.assessments.flatMap((a) => index.get(a.policy) ?? []);
+  const fromReport = [...new Set(requirement.assessments.flatMap((a) => a.guidance ?? []).filter(Boolean))];
+  if (fromReport.length === 0) {
+    fromResults.forEach((item) => add(item.problem, item.fix));
+    return advice;
+  }
+
+  const paired = new Set();
+  for (const item of fromResults) {
+    if (fromReport.includes(item.fix)) {
+      paired.add(item.fix);
+      add(item.problem, item.fix);
+    } else if (!advice.some((a) => a.problem === item.problem)) {
+      add(item.problem, "");
     }
   }
+  fromReport.filter((fix) => !paired.has(fix)).forEach((fix) => add("", fix));
   return advice;
 }
 

@@ -141,6 +141,7 @@ function assessment(a) {
     status: a.status ?? "",
     policy: a.policy?.name ?? a.policy?.uri ?? "",
     messages: a.messages ?? [],
+    guidance: a.guidance ?? [],
     inconclusive: Boolean(a.inconclusive),
     time: time && !Number.isNaN(time.getTime()) ? time : null,
     signers: a.source?.signers ?? [],

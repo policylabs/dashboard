@@ -804,6 +804,14 @@ a:focus-visible {
   color: var(--muted);
 }
 
+/* Guidance can be a few lines, a list of what to publish, with the long
+   addresses of predicate types in them. */
+.next-how p,
+.block p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Footer */
 
 .auditors {

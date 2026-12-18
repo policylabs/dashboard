@@ -213,3 +213,20 @@ test("named: a definition that names nothing changes nothing", () => {
   assert.equal(about(got), about(view));
   assert.match(about(view), /^The Open Source Project Security Baseline is a public checklist/);
 });
+
+test("an assessment carries the guidance of the report, when it has one", () => {
+  const view = summarize(
+    statement([
+      {
+        id: "C-1",
+        status: "FAIL",
+        assessments: [{ status: "FAIL", guidance: ["publish a scan"] }, { status: "FAIL" }],
+      },
+    ]),
+  );
+  const [r] = view.groups.flatMap((g) => g.requirements);
+  assert.deepEqual(
+    r.assessments.map((a) => a.guidance),
+    [["publish a scan"], []],
+  );
+});
