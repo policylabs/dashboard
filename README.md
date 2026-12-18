@@ -56,6 +56,14 @@ report of the attestation store, which keeps the results by the same
 digest. Nothing says where the results of a report at an address or in a
 release are, so those show none.
 
+## For auditors
+
+The footer hands over the report attestation as it was loaded. For a
+report of the attestation store it also offers every attestation the store
+has for the same digest, in one file with a bundle a line: the evidence
+the policies looked at, their results and the report. The proxy reads one
+page of the store, so that is at most 30 of them.
+
 ## The sample report
 
 With no report in its address, the page shows the one in `site/sample/`.

@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { PREDICATE_TYPE } from "./report.js";
 import { statementOf } from "./signature.js";
-import { bundles, latestReport } from "./store.js";
+import { bundles, jsonl, latestReport } from "./store.js";
 
 const compressed = readFileSync(
   new URL("../verifier/internal/verify/testdata/workflow.bundle.json.sn", import.meta.url),
@@ -32,6 +32,19 @@ test("bundles reads inline and compressed bundles", () => {
   assert.equal(statementOf(JSON.parse(got[1])).predicateType, "https://slsa.dev/provenance/v1");
   assert.deepEqual(bundles({}), []);
   assert.deepEqual(bundles(null), []);
+});
+
+test("jsonl writes a bundle a line", () => {
+  const got = jsonl({
+    attestations: [{ bundle: bundle("https://example.com/a") }, { bundle: null, bundle_snappy: compressed }],
+  });
+
+  const lines = got.split("\n");
+  assert.equal(lines.length, 3);
+  assert.equal(lines[2], "");
+  assert.equal(statementOf(JSON.parse(lines[0])).predicateType, "https://example.com/a");
+  assert.equal(statementOf(JSON.parse(lines[1])).predicateType, "https://slsa.dev/provenance/v1");
+  assert.equal(jsonl({ attestations: [] }), "");
 });
 
 test("latestReport picks the compliance report checked last", () => {

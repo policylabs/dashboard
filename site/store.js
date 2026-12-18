@@ -25,6 +25,14 @@ export function bundles(listing) {
   });
 }
 
+// jsonl returns the attestations of a listing as one file, a bundle a
+// line: the form attestation tools read a set of them in.
+export function jsonl(listing) {
+  return bundles(listing)
+    .map((text) => `${JSON.stringify(JSON.parse(text))}\n`)
+    .join("");
+}
+
 // latestReport returns the compliance report of a listing, as the text of
 // its bundle: the one checked last when there are several, as a subject
 // is checked again every time it changes. It also tells how many there

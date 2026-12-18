@@ -695,13 +695,54 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.auditors-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.auditors-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.auditors-actions .small:empty {
+  display: none;
+}
+
 .button {
   padding: 14px 22px;
+  border: 1px solid var(--gold);
   border-radius: 10px;
   background: var(--gold);
   color: var(--ink);
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.button[hidden] {
+  display: none;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* The lesser of two downloads. */
+.button.quiet {
+  background: none;
+  border-color: #8a877f;
+  color: #f1efe9;
+}
+
+.button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 
 @media (max-width: 560px) {

@@ -38,7 +38,13 @@ SPDX-License-Identifier: Apache-2.0
       <p>Every result on this page is drawn from the compliance report attestation. Download it to see each requirement, the policy applied to it and the evidence it was applied to.</p>
       <p class="small" id="provenance"></p>
     </div>
-    <a class="button" id="download" href="#evidence" download>Download the report attestation</a>
+    <div class="auditors-actions">
+      <div class="auditors-buttons">
+        <button class="button" id="download-all" type="button" hidden>Download all attestations</button>
+        <a class="button" id="download" href="#evidence" download>Download the report attestation</a>
+      </div>
+      <p class="small" id="download-note" aria-live="polite"></p>
+    </div>
   </div>
 </footer>
 

@@ -11,8 +11,8 @@ import { TONES, groupNote, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
-import { downloadURL, fetchURL, label, parse, query, resultsURL } from "./source.js";
-import { bundles, latestReport } from "./store.js";
+import { downloadURL, evidenceURL, fetchURL, label, parse, query, resultsURL } from "./source.js";
+import { bundles, jsonl, latestReport } from "./store.js";
 import { verify } from "./verifier.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -434,7 +434,46 @@ function footer(view, { source, text, others }) {
   const download = document.getElementById("download");
   download.href = downloadURL(source) || URL.createObjectURL(new Blob([text], { type: "application/json" }));
   download.download = downloadURL(source) ? "" : "compliance-report.sigstore.json";
+  downloadAll(source, download);
   document.getElementById("evidence").hidden = false;
+}
+
+// downloadAll offers every attestation the source has for the subject,
+// when it has them: the report is then one of them, and its own download
+// steps back.
+function downloadAll(source, single) {
+  const url = evidenceURL(source, PROXY_URL);
+  if (!url) {
+    return;
+  }
+  const button = document.getElementById("download-all");
+  const note = document.getElementById("download-note");
+  single.classList.add("quiet");
+  button.hidden = false;
+
+  // Fetched when asked for: most readers never do.
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    note.textContent = "Fetching the attestations…";
+    try {
+      const listing = parseJSON(await fetchReport(url));
+      const count = bundles(listing).length;
+      save(jsonl(listing), `attestations-${source.digest.replace(":", "-").slice(0, 17)}.jsonl`);
+      // The proxy hands over one page of what the store has.
+      note.textContent = `${count} ${count === 1 ? "attestation" : "attestations"} downloaded${count >= 30 ? ": the first 30 the store has" : ""}.`;
+    } catch (err) {
+      note.textContent = `They could not be downloaded: ${err.message}.`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+// save hands a file made in the page over to the reader.
+function save(content, name) {
+  const link = h("a", { href: URL.createObjectURL(new Blob([content], { type: "application/jsonl" })), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 function subjectName(view) {

@@ -125,6 +125,17 @@ export function resultsURL(source, proxy) {
   }
 }
 
+// evidenceURL returns the address of every attestation the source has for
+// the subject of the report: the evidence the policies looked at, their
+// results and the report. It is empty for a source that only has the
+// report: only the attestation store keeps them together, by the digest.
+export function evidenceURL(source, proxy) {
+  if (source.kind !== "attestation") {
+    return "";
+  }
+  return `${proxyBase(proxy)}/attestations/${source.owner}/${source.repo}/${source.digest}`;
+}
+
 function proxyBase(proxy) {
   if (!proxy) {
     throw new Error("this copy of the dashboard has no proxy to read GitHub through");
