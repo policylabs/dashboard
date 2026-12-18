@@ -32,7 +32,8 @@ const NO_JUDGMENT = "This page shows who signed the report. It does not judge wh
 //   notes    what else there is to say
 //
 // It takes the result of the verifier, null while it is still working,
-// or an Error when it could not be run.
+// or an Error when it concluded nothing: it could not be loaded, or what
+// it was given is not an attestation it can read.
 export function describe(result) {
   if (result === null) {
     return { tone: "unknown", title: "Checking the signature…", signers: [], notes: [] };
@@ -42,7 +43,7 @@ export function describe(result) {
       tone: "warn",
       title: "The signature was not checked",
       signers: [],
-      notes: [`The verifier could not be run: ${result.message}`],
+      notes: [sentence(result.message)],
     };
   }
 
@@ -91,6 +92,12 @@ function signer(s) {
     details.push(`Identified by ${s.kind === "key" ? "a key" : s.kind}`);
   }
   return { identity: s.identity || "An unnamed signer", details };
+}
+
+// sentence makes a sentence of the message of an error.
+function sentence(message) {
+  const text = message.trim();
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? "" : "."}`;
 }
 
 function host(url) {

@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: Copyright 2026 The Policy Labs Project Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { PREDICATE_TYPE } from "./report.js";
+import { statementOf } from "./signature.js";
+import { bundles, latestReport } from "./store.js";
+
+const compressed = readFileSync(
+  new URL("../verifier/internal/verify/testdata/workflow.bundle.json.sn", import.meta.url),
+).toString("base64");
+
+// bundle wraps a statement as the store has it: in a DSSE envelope.
+function bundle(predicateType, predicate = {}) {
+  const statement = { _type: "https://in-toto.io/Statement/v1", predicateType, predicate };
+  return {
+    mediaType: "application/vnd.dev.sigstore.bundle.v0.3+json",
+    dsseEnvelope: { payload: Buffer.from(JSON.stringify(statement)).toString("base64"), payloadType: "application/vnd.in-toto+json" },
+  };
+}
+
+test("bundles reads inline and compressed bundles", () => {
+  const got = bundles({
+    attestations: [{ bundle: bundle("https://example.com/a"), bundle_snappy: undefined }, { bundle: null, bundle_snappy: compressed }, { bundle: null }],
+  });
+
+  assert.equal(got.length, 2);
+  assert.equal(statementOf(JSON.parse(got[0])).predicateType, "https://example.com/a");
+  assert.equal(statementOf(JSON.parse(got[1])).predicateType, "https://slsa.dev/provenance/v1");
+  assert.deepEqual(bundles({}), []);
+  assert.deepEqual(bundles(null), []);
+});
+
+test("latestReport picks the compliance report checked last", () => {
+  const got = latestReport({
+    attestations: [
+      { bundle: bundle(PREDICATE_TYPE, { timeChecked: "2026-12-01T10:00:00Z", status: "FAIL" }) },
+      { bundle: null, bundle_snappy: compressed },
+      { bundle: bundle(PREDICATE_TYPE, { timeChecked: "2026-12-14T10:00:00Z", status: "PASS" }) },
+      { bundle: bundle(PREDICATE_TYPE, { status: "INCOMPLETE" }) },
+      { bundle: { not: "a bundle", dsseEnvelope: { payload: "!!!" } } },
+    ],
+  });
+
+  assert.equal(got.count, 3);
+  assert.equal(statementOf(JSON.parse(got.text)).predicate.status, "PASS");
+});
+
+test("latestReport: no report among the attestations", () => {
+  assert.throws(() => latestReport({ attestations: [{ bundle: null, bundle_snappy: compressed }] }), /no compliance report/);
+  assert.throws(() => latestReport({ attestations: [] }), /no compliance report/);
+});

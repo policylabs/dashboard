@@ -15,13 +15,13 @@ test("statementOf reads the statement out of every form of attestation", () => {
   assert.deepEqual(statementOf(statement), statement);
 });
 
-test("describe: while the verifier works, and when it cannot run", () => {
+test("describe: while the verifier works, and when it concludes nothing", () => {
   assert.equal(describe(null).title, "Checking the signature…");
 
-  const failed = describe(new Error("no WebAssembly"));
+  const failed = describe(new Error("the verifier could not be loaded: no WebAssembly"));
   assert.equal(failed.tone, "warn");
   assert.equal(failed.title, "The signature was not checked");
-  assert.deepEqual(failed.notes, ["The verifier could not be run: no WebAssembly"]);
+  assert.deepEqual(failed.notes, ["The verifier could not be loaded: no WebAssembly."]);
 });
 
 test("describe: a verified signature names its signers without judging them", () => {

@@ -50,6 +50,26 @@ test("release: a file of a GitHub release, through the proxy", () => {
   assert.deepEqual(parse(query(source)), source);
 });
 
+test("attestation: the report GitHub stores for a digest, through the proxy", () => {
+  const commit = `sha1:${"ab".repeat(20)}`;
+  const source = parse(`?repo=acme/widget&digest=${commit.toUpperCase().replace("SHA1", "sha1")}`);
+
+  assert.deepEqual(source, { kind: "attestation", owner: "acme", repo: "widget", digest: commit });
+  assert.equal(
+    fetchURL(source, PROXY),
+    `https://proxy.example/attestations/acme/widget/${commit}?predicate_type=https%3A%2F%2Fpolicylabs.dev%2Fcompliance%2Freport%2Fv0`,
+  );
+  assert.equal(downloadURL(source), "");
+  assert.equal(label(source), `the attestations of ${commit} in acme/widget on GitHub`);
+  assert.deepEqual(parse(query(source)), source);
+  assert.throws(() => fetchURL(source, ""), /no proxy/);
+
+  assert.equal(parse(`?repo=acme/widget&digest=sha256:${"0".repeat(64)}`).kind, "attestation");
+  for (const q of ["?repo=acme/widget&digest=abc", `?repo=acme/widget&digest=sha1:${"0".repeat(64)}`, `?digest=${commit}`]) {
+    assert.throws(() => parse(q), /the link names no/, q);
+  }
+});
+
 test("release: cannot be loaded without a proxy", () => {
   const source = parse("?repo=acme/widget&release=v1&asset=r.json");
   assert.throws(() => fetchURL(source, ""), /no proxy/);

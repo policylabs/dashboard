@@ -34,9 +34,10 @@ is a link to a report. The "Copy link" button of a report gives its link.
 | `/` | The sample that ships with the site. |
 | `/?url=URL` | The attestation at an https URL that lets other sites read it, as `raw.githubusercontent.com` does. |
 | `/?repo=OWNER/REPO&release=TAG&asset=FILE` | A file attached to a GitHub release, read through the proxy. |
+| `/?repo=OWNER/REPO&digest=ALGO:HEX` | The compliance report GitHub's attestation store has for a digest: the `sha1` of a commit, the `sha256` of a file. When it has several, the one checked last. Also through the proxy. |
 
-GitHub serves release files without CORS headers, so those go through the
-proxy: its address is `PROXY_URL` in `site/config.js`, empty until one is
+GitHub serves release files and stored attestations without CORS headers,
+so those go through the proxy: its address is `PROXY_URL` in `site/config.js`, empty until one is
 deployed.
 
 The attestation is a sigstore bundle, a DSSE envelope or a bare in-toto

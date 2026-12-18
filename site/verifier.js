@@ -27,7 +27,7 @@ export async function verify(text) {
     run = await loading;
   } catch (err) {
     loading = null; // let a later call try again
-    throw err;
+    throw new Error(`the verifier could not be loaded: ${err.message}`);
   }
   try {
     return JSON.parse(await run(text));

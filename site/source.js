@@ -10,14 +10,21 @@
 //   ?repo=OWNER/REPO&release=TAG&asset=FILE
 //                                          a file attached to a GitHub release,
 //                                          fetched through the proxy
+//   ?repo=OWNER/REPO&digest=ALGO:HEX       the compliance report GitHub's
+//                                          attestation store has for a digest:
+//                                          the sha1 of a commit, the sha256 of
+//                                          a file. Also through the proxy
 //
 // Nothing here touches the DOM or the network, so it runs under node for
 // the tests.
+
+import { PREDICATE_TYPE } from "./report.js";
 
 const SAMPLE_URL = "sample/report.intoto.json";
 
 const NAME = /^[\w.-]+$/;
 const REF_SEGMENT = /^[\w.+~@-]+$/;
+const DIGEST = /^(sha1:[a-f0-9]{40}|sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})$/;
 
 // parse reads the source of the report from the query of the page's
 // address. It throws when the query names a source it cannot be.
@@ -28,13 +35,22 @@ export function parse(search) {
     return { kind: "url", url: checkedURL(params.get("url")) };
   }
 
-  if (params.has("repo") || params.has("release") || params.has("asset")) {
+  if (["repo", "digest", "release", "asset"].some((name) => params.has(name))) {
     const [owner, repo, ...rest] = (params.get("repo") ?? "").split("/");
-    const tag = params.get("release") ?? "";
-    const asset = params.get("asset") ?? "";
     if (rest.length > 0 || !isName(owner) || !isName(repo)) {
       throw new Error("the link names no repository, as owner/name");
     }
+
+    if (params.has("digest")) {
+      const digest = params.get("digest").toLowerCase();
+      if (!DIGEST.test(digest)) {
+        throw new Error("the link names no digest, as sha1, sha256 or sha512 and its value");
+      }
+      return { kind: "attestation", owner, repo, digest };
+    }
+
+    const tag = params.get("release") ?? "";
+    const asset = params.get("asset") ?? "";
     if (tag === "" || !tag.split("/").every(isRefSegment)) {
       throw new Error("the link names no release");
     }
@@ -78,23 +94,34 @@ export function fetchURL(source, proxy) {
   switch (source.kind) {
     case "url":
       return source.url;
-    case "release": {
-      if (!proxy) {
-        throw new Error("this copy of the dashboard has no proxy to read GitHub releases through");
-      }
-      return `${proxy.replace(/\/+$/, "")}/release/${releasePath(source)}`;
+    case "release":
+      return `${proxyBase(proxy)}/release/${releasePath(source)}`;
+    case "attestation": {
+      // Only the reports: a digest can have many attestations.
+      const filter = new URLSearchParams({ predicate_type: PREDICATE_TYPE });
+      return `${proxyBase(proxy)}/attestations/${source.owner}/${source.repo}/${source.digest}?${filter}`;
     }
     default:
       return SAMPLE_URL;
   }
 }
 
+function proxyBase(proxy) {
+  if (!proxy) {
+    throw new Error("this copy of the dashboard has no proxy to read GitHub through");
+  }
+  return proxy.replace(/\/+$/, "");
+}
+
 // downloadURL returns the address a reader gets the attestation from: the
-// original, not the proxy's copy.
+// original, not the proxy's copy. It is empty for an attestation of the
+// store, which has no address of its own.
 export function downloadURL(source) {
   switch (source.kind) {
     case "url":
       return source.url;
+    case "attestation":
+      return "";
     case "release":
       return `https://github.com/${source.owner}/${source.repo}/releases/download/${[...source.tag.split("/"), source.asset].map(encodeURIComponent).join("/")}`;
     default:
@@ -115,6 +142,8 @@ export function query(source) {
       return `?${new URLSearchParams({ url: source.url })}`;
     case "release":
       return `?${new URLSearchParams({ repo: `${source.owner}/${source.repo}`, release: source.tag, asset: source.asset })}`;
+    case "attestation":
+      return `?${new URLSearchParams({ repo: `${source.owner}/${source.repo}`, digest: source.digest })}`;
     default:
       return "";
   }
@@ -127,6 +156,8 @@ export function label(source) {
       return source.url;
     case "release":
       return `${source.asset}, in release ${source.tag} of ${source.owner}/${source.repo} on GitHub`;
+    case "attestation":
+      return `the attestations of ${source.digest} in ${source.owner}/${source.repo} on GitHub`;
     default:
       return "the sample that ships with the dashboard";
   }

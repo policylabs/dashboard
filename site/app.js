@@ -11,6 +11,7 @@ import { TONES, groupNote, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
 import { describe, statementOf } from "./signature.js";
 import { downloadURL, fetchURL, label, parse, query } from "./source.js";
+import { latestReport } from "./store.js";
 import { verify } from "./verifier.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -29,13 +30,20 @@ load().catch((err) => {
 
 async function load() {
   const source = parse(location.search);
-  const text = await fetchReport(fetchURL(source, PROXY_URL));
+  let text = await fetchReport(fetchURL(source, PROXY_URL));
+  let others = 0;
+  if (source.kind === "attestation") {
+    // The store answers with every report of the digest.
+    const latest = latestReport(parseJSON(text));
+    text = latest.text;
+    others = latest.count - 1;
+  }
   const signature = h("div", { class: "signature", "aria-live": "polite" });
   showSignature(signature, null);
 
   // The report goes on the page first: the verifier is slow to arrive
   // and what it concludes is shown when it does.
-  render(summarize(statementOf(parseJSON(text))), source, signature);
+  render(summarize(statementOf(parseJSON(text))), { source, text, others }, signature);
   showSignature(signature, await verify(text).catch((err) => err));
 }
 
@@ -127,7 +135,7 @@ function showSignature(el, result) {
   );
 }
 
-function render(view, source, signature) {
+function render(view, loaded, signature) {
   const all = view.groups.flatMap((g) => g.requirements);
   // Open on what most needs a look: the first requirement not met, then
   // the first that is anything but met.
@@ -142,11 +150,11 @@ function render(view, source, signature) {
     panel.replaceChildren(...detail(requirement));
   };
 
-  main.replaceChildren(hero(view, source, signature), map(view, tiles, select, panel));
+  main.replaceChildren(hero(view, loaded.source, signature), map(view, tiles, select, panel));
   if (first) {
     select(first);
   }
-  footer(view, source);
+  footer(view, loaded);
   document.title = `${subjectName(view)} · Compliance report · PolicyLabs`;
 }
 
@@ -326,14 +334,18 @@ function block(title, paragraphs) {
   return h("div", { class: "block" }, h("h3", {}, title), ...paragraphs.map((p) => h("p", {}, p)));
 }
 
-function footer(view, source) {
+function footer(view, { source, text, others }) {
   const parts = [
     `Loaded from ${label(source)}`,
+    others > 0 && `the latest of ${others + 1} reports`,
     view.checker.id && `Checked by ${[view.checker.id, view.checker.version].filter(Boolean).join(" ")}`,
     view.framework.id && `framework ${[view.framework.id, view.framework.version].filter(Boolean).join(" ")}`,
   ];
   document.getElementById("provenance").textContent = parts.filter(Boolean).join(" · ");
-  document.getElementById("download").href = downloadURL(source);
+  // What has no address of its own is handed over from memory.
+  const download = document.getElementById("download");
+  download.href = downloadURL(source) || URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  download.download = downloadURL(source) ? "" : "compliance-report.sigstore.json";
   document.getElementById("evidence").hidden = false;
 }
 
