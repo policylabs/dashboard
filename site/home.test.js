@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { DEFAULT_ASSET, PLACES, REPOSITORY, reference } from "./home.js";
+import { DEFAULT_ASSET, PLACES, REPOSITORY, reference, repositoryTyped } from "./home.js";
 
 const sha = "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1";
 
@@ -105,4 +105,28 @@ test("a repository alone is looked up in every place, whichever is chosen", () =
 
   assert.throws(() => reference("note", "acme"), /owner\/repo/);
   assert.throws(() => reference("note", "https://gitlab.com/acme/widget"), /owner\/repo/);
+});
+
+test("repositoryTyped: a repository, however it is named", () => {
+  const repo = { kind: "repo", owner: "acme", repo: "widget" };
+  for (const typed of [
+    "acme/widget",
+    "  acme/widget  ",
+    "github.com/acme/widget",
+    "https://github.com/acme/widget",
+    "https://github.com/acme/widget/",
+    "https://github.com/acme/widget.git",
+    "https://github.com/acme/widget/tree/main",
+    "https://github.com/acme/widget/releases/tag/v1.2.3",
+    "acme/widget@v1.2.3",
+  ]) {
+    assert.deepEqual(repositoryTyped(typed), repo, typed);
+  }
+});
+
+test("repositoryTyped: says what to type when no repository is named", () => {
+  assert.throws(() => repositoryTyped("   "), /Type the repository/);
+  for (const typed of ["acme", "acme/", "acme/wid get", "acme/..", "https://example.com/acme/widget"]) {
+    assert.throws(() => repositoryTyped(typed), /owner\/repo/, typed);
+  }
 });
