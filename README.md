@@ -51,6 +51,33 @@ those links do not work on a copy served from `localhost`.
 The attestation is a sigstore bundle, a DSSE envelope or a bare in-toto
 statement whose predicate is a compliance report.
 
+## A repository with no report
+
+When the page looks a repository up and finds no report, it offers the
+workflow that writes them: the one this repository runs on itself, in
+`.github/workflows/compliance.yaml`, which checks the repository against
+the OSPS Baseline at every push to its default branch and pushes the
+signed report to its attestation store.
+
+The page holds no token and changes no repository. The offer is a link to
+GitHub's own editor, on a new file in the default branch, with the path
+and the workflow filled in. The reader commits it there as themselves: to
+a new branch and a pull request or, with no right to write to the
+repository, to a fork of it.
+
+The workflow is written by `site/workflow.js`. It calls the reusable
+workflow of [policylabs/actions](https://github.com/policylabs/actions) by
+the hash of a commit, the same this repository's own workflow calls: a
+test fails when the two differ, so both are moved together. The comment
+after the hash names its version, which is what dependabot reads to move
+the pin in a repository that took the workflow. Until a release of
+`policylabs/actions` has the reusable workflow, that is `main`.
+
+The offer needs the name of the default branch, which the proxy tells with
+the rest of where a repository is at. It is not made when the proxy does
+not say, or for a branch whose name is not plain enough to write in a
+workflow and an address.
+
 ## What to do next
 
 A report says how each requirement ended. What to do about one that is not
