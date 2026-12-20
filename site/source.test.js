@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { downloadURL, evidenceURL, fetchURL, label, noteURLs, parse, query, repository, resultsURL } from "./source.js";
+import { downloadURL, evidenceURL, fetchURL, label, lookupURL, noteURLs, parse, query, repository, repositoryURL, resultsURL } from "./source.js";
 
 const PROXY = "https://proxy.example/";
 
@@ -127,4 +127,68 @@ test("release: refuses what does not name a file of a release", () => {
   ]) {
     assert.throws(() => parse(q), /the link names no/, q);
   }
+});
+
+test("repo: a repository alone, by its address or as owner/name", () => {
+  const source = { kind: "repo", owner: "acme", repo: "widget" };
+
+  for (const q of [
+    "?repo=https://github.com/acme/widget",
+    "?repo=https%3A%2F%2Fgithub.com%2Facme%2Fwidget",
+    "?repo=https://github.com/acme/widget/",
+    "?repo=https://www.github.com/acme/widget.git",
+    "?repo=acme/widget",
+  ]) {
+    assert.deepEqual(parse(q), source, q);
+  }
+
+  // The link is written one way, with the whole address, readable
+  assert.equal(query(source), "?repo=https://github.com/acme/widget");
+  assert.deepEqual(parse(query(source)), source);
+  assert.equal(repositoryURL(source), "https://github.com/acme/widget");
+  assert.equal(repository(source), "acme/widget");
+  assert.equal(label(source), "acme/widget on GitHub");
+  assert.equal(lookupURL(source, "https://proxy.example/"), "https://proxy.example/repo/acme/widget");
+  assert.throws(() => lookupURL(source, ""), /no proxy/);
+});
+
+test("repo: the address names a report of the repository too", () => {
+  assert.deepEqual(parse("?repo=https://github.com/acme/widget&release=v1&asset=r.json"), {
+    kind: "release",
+    owner: "acme",
+    repo: "widget",
+    tag: "v1",
+    asset: "r.json",
+  });
+});
+
+test("repo: refuses what is no repository, and those of other hosts", () => {
+  for (const [q, message] of [
+    ["?repo=", /names no repository/],
+    ["?repo=acme", /names no repository/],
+    ["?repo=acme/widget/extra", /names no repository/],
+    ["?repo=https://github.com/acme", /names no repository/],
+    ["?repo=https://github.com/acme/widget/tree/main", /names no repository/],
+    ["?repo=https://gitlab.com/acme/widget", /not on GitHub/],
+    ["?repo=http://github.com/acme/widget", /not on GitHub/],
+    ["?repo=https://github.com.evil.example/acme/widget", /not on GitHub/],
+  ]) {
+    assert.throws(() => parse(q), message, q);
+  }
+});
+
+test("framework: the report of one framework, of a digest or a note", () => {
+  const sha = "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d";
+  const stored = parse(`?repo=acme/widget&digest=sha1:${sha}&framework=OSPS`);
+  assert.equal(stored.framework, "OSPS");
+  assert.equal(query(stored), `?repo=acme%2Fwidget&digest=sha1%3A${sha}&framework=OSPS`);
+
+  const note = parse(`?repo=acme/widget&note=${sha}&framework=OSPS`);
+  assert.equal(note.framework, "OSPS");
+  assert.deepEqual(parse(query(note)), note);
+
+  // A link that names none has none, and is written without
+  assert.equal("framework" in parse(`?repo=acme/widget&note=${sha}`), false);
+  assert.throws(() => parse(`?repo=acme/widget&note=${sha}&framework=`), /names no framework/);
+  assert.throws(() => parse(`?repo=acme/widget&note=${sha}&framework=a b`), /names no framework/);
 });

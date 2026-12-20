@@ -3,7 +3,9 @@
 
 // CORS proxy for the PolicyLabs dashboard. It runs as a Cloudflare Worker
 // and gives the browser the two things GitHub serves without CORS headers:
-// attestation bundles from the attestation store, and release assets.
+// attestation bundles from the attestation store, and release assets. It
+// also tells where a repository is at, which GitHub's API does let a page
+// read, but only a few times an hour without a token.
 //
 // This file is deployed as is: one ES module, no dependencies, no build.
 //
@@ -11,6 +13,7 @@
 //
 //   GET /attestations/{owner}/{repo}/{digest}[?predicate_type=...]
 //   GET /release/{owner}/{repo}/{tag}/{asset}
+//   GET /repo/{owner}/{repo}
 //
 // Environment (all optional):
 //
@@ -36,6 +39,7 @@ const NAME = /^[\w.-]+$/;
 const REF_SEGMENT = /^[\w.+~@-]+$/;
 // The digests GitHub stores attestations by: those of files, and the sha1
 // of a commit or a tag for what is attested of the source.
+const COMMIT = /^[a-f0-9]{40}$/;
 const DIGEST = /^(sha1:[a-f0-9]{40}|sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})$/;
 
 class HTTPError extends Error {
@@ -89,7 +93,66 @@ async function route(request, env) {
     return releaseAsset(owner, repo, segments.slice(3, -1), segments.at(-1));
   }
 
+  if (segments[0] === "repo" && segments.length === 3) {
+    const [, owner, repo] = segments;
+    checkRepo(env, owner, repo);
+    return repository(env, owner, repo);
+  }
+
   throw new HTTPError(404, "not found");
+}
+
+// repository tells where a repository is at: the commit at the head of
+// its default branch and the tag of its latest release. They are what a
+// page that is given only a repository looks for a report of. Either is
+// null when the repository has none: no commits yet, no release.
+async function repository(env, owner, repo) {
+  const base = `${GITHUB_API}/repos/${owner}/${repo}`;
+  const [head, release] = await Promise.all([
+    // With this media type the API answers with the hash alone.
+    fetch(`${base}/commits/HEAD`, { headers: apiHeaders(env, "application/vnd.github.sha") }),
+    fetch(`${base}/releases/latest`, { headers: apiHeaders(env) }),
+  ]);
+
+  // An empty repository answers 409 for its head. Anything else that is
+  // not a commit is an error: 404 says there is no such repository.
+  let commit = null;
+  if (head.ok) {
+    commit = (await head.text()).trim().toLowerCase();
+    if (!COMMIT.test(commit)) {
+      throw new HTTPError(502, "upstream returned an unusable commit");
+    }
+  } else if (head.status !== 409) {
+    throw upstreamError(head);
+  }
+
+  // A repository with no release answers 404 for the latest.
+  let tag = null;
+  if (release.ok) {
+    const name = (await release.json()).tag_name;
+    if (typeof name === "string" && name !== "" && name.split("/").every((s) => REF_SEGMENT.test(s) && !isDots(s))) {
+      tag = name;
+    }
+  } else if (release.status !== 404) {
+    throw upstreamError(release);
+  }
+
+  // Short lived: the head of a branch moves.
+  return json({ head: commit, release: tag }, 200, { "Cache-Control": "public, max-age=60" });
+}
+
+// apiHeaders are those of a request to GitHub's API. The token only ever
+// goes there.
+function apiHeaders(env, accept = "application/vnd.github+json") {
+  const headers = {
+    "User-Agent": USER_AGENT,
+    Accept: accept,
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  }
+  return headers;
 }
 
 // attestations lists the attestations GitHub stores for a digest and
@@ -110,16 +173,7 @@ async function attestations(env, owner, repo, digest, predicateType) {
     api.searchParams.set("predicate_type", predicateType);
   }
 
-  const headers = {
-    "User-Agent": USER_AGENT,
-    Accept: "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-  };
-  if (env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
-  }
-
-  const res = await fetch(api, { headers });
+  const res = await fetch(api, { headers: apiHeaders(env) });
   if (!res.ok) {
     throw upstreamError(res);
   }

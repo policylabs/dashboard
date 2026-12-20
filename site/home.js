@@ -9,6 +9,9 @@
 // told otherwise. It is the one looked for in a release that names none.
 export const DEFAULT_ASSET = "compliance.intoto.json";
 
+// What to type when a reader does not know where the report is kept.
+export const REPOSITORY_HINT = "Or type only a repository, owner/repo, to look in the three for its latest report.";
+
 // PLACES are where a report can be kept, in the order the page offers
 // them. The kind is that of the source of a report, see source.js.
 export const PLACES = [
@@ -41,8 +44,9 @@ const FILE_DIGEST = /^(sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})$/;
 // of the report it names. It throws, with what to type, when it names
 // none.
 //
-// A repository and what to look at in it are written owner/repo@ref, with
-// or without github.com before. The address of a page of GitHub about one
+// A repository alone, owner/repo, names every report found for it: see
+// discover.js. A repository and what to look at in it are written
+// owner/repo@ref. Both with or without github.com before. The address of a page of GitHub about one
 // is taken too: of a commit, of a release, of a file of a release.
 export function reference(kind, text) {
   const typed = text.trim();
@@ -50,6 +54,12 @@ export function reference(kind, text) {
     throw new Error("Type a repository and what to look at in it.");
   }
   const { owner, repo, ref, asset } = split(typed);
+
+  // A repository and nothing else: the page looks in the three places for
+  // what the repository is at now, whichever is chosen.
+  if (ref === "" && asset === "") {
+    return { kind: "repo", owner, repo };
+  }
 
   switch (kind) {
     case "release":
