@@ -10,7 +10,7 @@
 import { TONES, about, groupNote, named, subjectName, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
 import { candidates, choices, looked, place } from "./discover.js";
-import { PLACES, REPOSITORY, reference } from "./home.js";
+import { PLACES, REPOSITORY, reference, repositoryTyped } from "./home.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
 import { downloadURL, evidenceURL, fetchURL, label, lookupURL, noteURLs, parse, query, repository, repositoryURL, resultsURL } from "./source.js";
@@ -130,19 +130,24 @@ async function fetchKept(source) {
 // looking there.
 const NO_REPORT = new Set([NOTHING_THERE, NO_NOTES]);
 
-// findReports looks for the reports of a repository where it is at now:
-// in the notes of the commit at the head of its default branch, in the
-// attestation store for that commit and in its latest release. It
-// returns where the repository is at and the reports to choose from.
-async function findReports(repo) {
-  let at;
+// whereAt asks the proxy where a repository is at: its default branch,
+// the commit at its head and its latest release.
+async function whereAt(repo) {
   try {
-    at = parseJSON(await fetchReport(lookupURL(repo, PROXY_URL)));
+    return parseJSON(await fetchReport(lookupURL(repo, PROXY_URL)));
   } catch (err) {
     throw new Error(
       err.message === NOTHING_THERE ? `there is no public repository ${repository(repo)} on GitHub` : `looking the repository up failed: ${err.message}`,
     );
   }
+}
+
+// findReports looks for the reports of a repository where it is at now:
+// in the notes of the commit at the head of its default branch, in the
+// attestation store for that commit and in its latest release. It
+// returns where the repository is at and the reports to choose from.
+async function findReports(repo) {
+  const at = await whereAt(repo);
   const tries = await Promise.allSettled(candidates(repo, at).map(fetchEvery));
   const found = choices(tries.filter((t) => t.status === "fulfilled").flatMap((t) => t.value));
 
@@ -226,6 +231,84 @@ function proposal(repo, at) {
     h("p", {}, h("a", { class: "home-open propose-open", href: url, rel: "noopener" }, PROPOSAL.action)),
     h("p", { class: "propose-hint" }, PROPOSAL.hint),
   );
+}
+
+// startReporting returns what the home page offers the workflow with to
+// a reader who came with no repository in mind to look up: a ribbon
+// across its corner, and the dialog the ribbon opens. The dialog is the
+// offer of a repository with no report, with a field for the repository
+// in place of the link: it looks the repository up for its default
+// branch and goes to the link.
+function startReporting() {
+  const input = h("input", {
+    type: "text",
+    class: "home-input mono",
+    placeholder: REPOSITORY.placeholder,
+    autocomplete: "off",
+    autocapitalize: "off",
+    spellcheck: "false",
+    "aria-label": PROPOSAL.ask,
+    "aria-describedby": "start-hint start-error",
+  });
+  const submit = h("button", { type: "submit", class: "home-open" }, PROPOSAL.action);
+  const error = h("p", { id: "start-error", class: "home-error", role: "alert" });
+  const form = h("form", { class: "start-form", novalidate: "" }, h("div", { class: "home-field" }, input, submit), error);
+  const close = h("button", { type: "button", class: "start-close", "aria-label": "Close" }, "×");
+  const dialog = h(
+    "dialog",
+    { class: "start", "aria-labelledby": "start-title" },
+    h(
+      "div",
+      { class: "propose start-box" },
+      close,
+      h("h2", { id: "start-title", class: "propose-title" }, PROPOSAL.title),
+      h("p", {}, PROPOSAL.lead),
+      form,
+      h("p", { id: "start-hint", class: "propose-hint" }, PROPOSAL.hint),
+    ),
+  );
+
+  const busy = (looking) => {
+    submit.disabled = looking;
+    submit.textContent = looking ? PROPOSAL.looking : PROPOSAL.action;
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    error.textContent = "";
+    try {
+      const repo = repositoryTyped(input.value);
+      busy(true);
+      const url = proposeURL(repo, (await whereAt(repo))?.branch);
+      if (url === "") {
+        throw new Error(`The default branch of ${repository(repo)} could not be told, so the workflow cannot be written for it here.`);
+      }
+      location.assign(url);
+    } catch (err) {
+      busy(false);
+      error.textContent = err.message.replace(/^./, (c) => c.toUpperCase());
+      input.focus();
+    }
+  });
+  input.addEventListener("input", () => {
+    error.textContent = "";
+  });
+  close.addEventListener("click", () => dialog.close());
+  // The dialog covers the page: a click on it that is not on its box is
+  // one on what is behind.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      dialog.close();
+    }
+  });
+  // Coming back from GitHub, the page may be shown as it was left.
+  window.addEventListener("pageshow", () => busy(false));
+
+  const ribbon = h("button", { type: "button", class: "ribbon-link", "aria-haspopup": "dialog" }, PROPOSAL.title);
+  ribbon.addEventListener("click", () => {
+    dialog.showModal();
+    input.focus();
+  });
+  return [h("div", { class: "ribbon" }, ribbon), dialog];
 }
 
 // loadNames fetches the definition of the framework of a report and
@@ -313,9 +396,10 @@ function showHome() {
   });
 
   main.replaceChildren(
+    ...startReporting(),
     h(
       "section",
-      { class: "home" },
+      { class: "home home-start" },
       h("h1", { class: "home-title" }, h("img", { src: "img/policylabs.svg", alt: "PolicyLabs", width: "490", height: "80" })),
       h("p", { class: "home-lead" }, "See how a project measures up against a security framework."),
       form,

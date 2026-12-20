@@ -29,6 +29,9 @@ export const PROPOSAL = {
   title: "Start reporting",
   lead: "A workflow checks the repository against the OSPS Baseline at every push to its default branch and keeps the signed report in its attestation store, for this page to show.",
   action: "Add the workflow on GitHub",
+  // For a reader who has not named the repository yet.
+  ask: "The repository to add the workflow to",
+  looking: "Looking the repository up…",
   hint: "GitHub opens its editor with the workflow written in, for you to commit as a pull request. This page changes nothing in the repository.",
 };
 

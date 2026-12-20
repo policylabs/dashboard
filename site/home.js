@@ -97,6 +97,19 @@ export function reference(kind, text) {
   }
 }
 
+// repositoryTyped reads the repository a reader typed, when a repository
+// is all that is asked for: owner/repo, or the address of it or of a page
+// of it on GitHub. What else the address names is left aside. It throws,
+// with what to type, when it names none.
+export function repositoryTyped(text) {
+  const typed = text.trim();
+  if (typed === "") {
+    throw new Error("Type the repository: owner/repo, or its address on GitHub.");
+  }
+  const { owner, repo } = split(typed);
+  return { kind: "repo", owner, repo };
+}
+
 // split takes what was typed apart: the repository, what to look at in it
 // and, from the address of a file of a release, the name of the file.
 function split(typed) {
