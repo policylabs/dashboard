@@ -102,20 +102,31 @@ async function route(request, env) {
   throw new HTTPError(404, "not found");
 }
 
-// repository tells where a repository is at: the commit at the head of
-// its default branch and the tag of its latest release. They are what a
-// page that is given only a repository looks for a report of. Either is
-// null when the repository has none: no commits yet, no release.
+// repository tells where a repository is at: the name of its default
+// branch, the commit at its head and the tag of its latest release. The
+// last two are what a page that is given only a repository looks for a
+// report of, and the branch is where a change to the repository is
+// proposed. The commit or the tag is null when the repository has none:
+// no commits yet, no release. The branch is null when its name is not one
+// this proxy passes on.
 async function repository(env, owner, repo) {
   const base = `${GITHUB_API}/repos/${owner}/${repo}`;
-  const [head, release] = await Promise.all([
+  const [info, head, release] = await Promise.all([
+    fetch(base, { headers: apiHeaders(env) }),
     // With this media type the API answers with the hash alone.
     fetch(`${base}/commits/HEAD`, { headers: apiHeaders(env, "application/vnd.github.sha") }),
     fetch(`${base}/releases/latest`, { headers: apiHeaders(env) }),
   ]);
 
+  // 404 says there is no such repository.
+  if (!info.ok) {
+    throw upstreamError(info);
+  }
+  const name = (await info.json()).default_branch;
+  const branch = isRef(name) ? name : null;
+
   // An empty repository answers 409 for its head. Anything else that is
-  // not a commit is an error: 404 says there is no such repository.
+  // not a commit is an error.
   let commit = null;
   if (head.ok) {
     commit = (await head.text()).trim().toLowerCase();
@@ -130,7 +141,7 @@ async function repository(env, owner, repo) {
   let tag = null;
   if (release.ok) {
     const name = (await release.json()).tag_name;
-    if (typeof name === "string" && name !== "" && name.split("/").every((s) => REF_SEGMENT.test(s) && !isDots(s))) {
+    if (isRef(name)) {
       tag = name;
     }
   } else if (release.status !== 404) {
@@ -138,7 +149,7 @@ async function repository(env, owner, repo) {
   }
 
   // Short lived: the head of a branch moves.
-  return json({ head: commit, release: tag }, 200, { "Cache-Control": "public, max-age=60" });
+  return json({ branch, head: commit, release: tag }, 200, { "Cache-Control": "public, max-age=60" });
 }
 
 // apiHeaders are those of a request to GitHub's API. The token only ever
@@ -253,6 +264,12 @@ function pathSegments(pathname) {
 
 function isDots(s) {
   return s === "." || s === "..";
+}
+
+// isRef tells if a name GitHub gave for a branch or a tag is one to pass
+// on: segments of plain characters, none of them a step up a path.
+function isRef(name) {
+  return typeof name === "string" && name !== "" && name.split("/").every((s) => REF_SEGMENT.test(s) && !isDots(s));
 }
 
 function checkRepo(env, owner, repo) {
