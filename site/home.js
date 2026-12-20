@@ -9,8 +9,13 @@
 // told otherwise. It is the one looked for in a release that names none.
 export const DEFAULT_ASSET = "compliance.intoto.json";
 
-// What to type when a reader does not know where the report is kept.
-export const REPOSITORY_HINT = "Or type only a repository, owner/repo, to look in the three for its latest report.";
+// REPOSITORY is what the page asks for when no place is chosen: a
+// repository alone, which is looked up in every place. It has the same
+// fields as a place, less the kind.
+export const REPOSITORY = {
+  placeholder: "https://github.com/owner/repo",
+  hint: "Paste a repository to look for its latest report: in its commit notes, in its latest release and in the attestation store.",
+};
 
 // PLACES are where a report can be kept, in the order the page offers
 // them. The kind is that of the source of a report, see source.js.
@@ -88,7 +93,7 @@ export function reference(kind, text) {
     }
 
     default:
-      throw new Error("Choose where the report is kept.");
+      throw new Error("Choose where the report is kept, or type only the repository.");
   }
 }
 
