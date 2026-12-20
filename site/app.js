@@ -9,11 +9,12 @@
 
 import { TONES, about, groupNote, named, subjectName, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
-import { PLACES, reference } from "./home.js";
+import { candidates, choices, looked, place } from "./discover.js";
+import { PLACES, REPOSITORY_HINT, reference } from "./home.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
-import { downloadURL, evidenceURL, fetchURL, label, noteURLs, parse, query, repository, resultsURL } from "./source.js";
-import { bundles, jsonl, latestAmong, latestReport, noteBundles } from "./store.js";
+import { downloadURL, evidenceURL, fetchURL, label, lookupURL, noteURLs, parse, query, repository, repositoryURL, resultsURL } from "./source.js";
+import { bundles, frameworksAmong, jsonl, latestAmong, noteBundles } from "./store.js";
 import { frameworkNames, verify } from "./verifier.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -26,36 +27,41 @@ const ICONS = {
 
 const main = document.getElementById("report");
 
+// What fetching says when there is nothing to fetch.
+const NOTHING_THERE = "there is nothing at its address";
+const NO_NOTES = "the commit has no notes in the repository";
+
 load().catch((err) => {
   main.replaceChildren(h("p", { class: "wrap notice" }, `The report could not be shown: ${err.message}`));
 });
 
 async function load() {
-  const source = parse(location.search);
-  if (source.kind === "home") {
+  const asked = parse(location.search);
+  if (asked.kind === "home") {
     showHome();
     return;
   }
-  let text;
-  let others = 0;
-  // Every attestation kept with the report, when the source hands them
-  // over together.
-  let kept = null;
-  if (source.kind === "note") {
-    // A note has all there is of its commit.
-    kept = noteBundles(await fetchNote(source));
-    const latest = latestAmong(kept);
-    text = latest.text;
-    others = latest.count - 1;
-  } else {
-    text = await fetchReport(fetchURL(source, PROXY_URL));
-    if (source.kind === "attestation") {
-      // The store answers with every report of the digest.
-      const latest = latestReport(parseJSON(text));
-      text = latest.text;
-      others = latest.count - 1;
+  let loaded;
+  if (asked.kind === "repo") {
+    // A repository has one address here, whatever the link looked like.
+    if (location.search !== query(asked)) {
+      location.replace(shareLink(asked));
+      return;
     }
+    const { at, found } = await findReports(asked);
+    if (found.length !== 1) {
+      // None, or several: they are most likely of different frameworks,
+      // and which one to read is for the reader to say.
+      showChoices(asked, at, found);
+      return;
+    }
+    [loaded] = found;
+  } else {
+    loaded = await fetchSource(asked);
   }
+  // The source is that of the report shown: for one found by looking a
+  // repository up, where it was found.
+  const { source, text, others, kept } = loaded;
   const signature = h("div", { class: "signature", "aria-live": "polite" });
   showSignature(signature, null);
 
@@ -79,6 +85,125 @@ async function load() {
       () => {},
     ),
   ]);
+}
+
+// fetchSource loads the report of a source: its text, how many other
+// reports the source had for the same subject and, when the source hands
+// them over together, every attestation kept with the report.
+async function fetchSource(source) {
+  if (source.kind !== "note" && source.kind !== "attestation") {
+    return { source, text: await fetchReport(fetchURL(source, PROXY_URL)), others: 0, kept: null };
+  }
+  const { texts, kept } = await fetchKept(source);
+  const latest = latestAmong(texts, source.framework);
+  return { source, text: latest.text, others: latest.count - 1, kept };
+}
+
+// fetchEvery loads the reports of a source that can have those of
+// several frameworks: the one checked last against each, with the source
+// that names it. The others have the one report.
+async function fetchEvery(source) {
+  if (source.kind !== "note" && source.kind !== "attestation") {
+    return [await fetchSource(source)];
+  }
+  const { texts, kept } = await fetchKept(source);
+  return frameworksAmong(texts).map((framework) => {
+    const latest = latestAmong(texts, framework);
+    return { source: { ...source, framework }, text: latest.text, others: latest.count - 1, kept };
+  });
+}
+
+// fetchKept reads what a source keeps together for a subject, each
+// attestation as its text.
+async function fetchKept(source) {
+  if (source.kind === "note") {
+    // A note has all there is of its commit.
+    const texts = noteBundles(await fetchNote(source));
+    return { texts, kept: texts };
+  }
+  // The store answers with every report of the digest.
+  return { texts: bundles(parseJSON(await fetchReport(fetchURL(source, PROXY_URL)))), kept: null };
+}
+
+// What a place says when it has no report, which is not a failure of
+// looking there.
+const NO_REPORT = new Set([NOTHING_THERE, NO_NOTES]);
+
+// findReports looks for the reports of a repository where it is at now:
+// in the notes of the commit at the head of its default branch, in the
+// attestation store for that commit and in its latest release. It
+// returns where the repository is at and the reports to choose from.
+async function findReports(repo) {
+  let at;
+  try {
+    at = parseJSON(await fetchReport(lookupURL(repo, PROXY_URL)));
+  } catch (err) {
+    throw new Error(
+      err.message === NOTHING_THERE ? `there is no public repository ${repository(repo)} on GitHub` : `looking the repository up failed: ${err.message}`,
+    );
+  }
+  const tries = await Promise.allSettled(candidates(repo, at).map(fetchEvery));
+  const found = choices(tries.filter((t) => t.status === "fulfilled").flatMap((t) => t.value));
+
+  // Finding nothing is an answer only when every place could be read.
+  const failed = tries.find((t) => t.status === "rejected" && !NO_REPORT.has(t.reason.message));
+  if (found.length === 0 && failed) {
+    throw failed.reason;
+  }
+  return { at, found };
+}
+
+// showChoices shows the reports found for a repository for the reader to
+// open one, or that none was found and where they were looked for.
+function showChoices(repo, at, found) {
+  document.body.classList.add("at-home");
+  const name = repository(repo);
+  document.title = `${name} · Compliance reports · PolicyLabs`;
+
+  const list = h(
+    "ul",
+    { class: "choices" },
+    ...found.map(({ view, source, sources }) => {
+      const { tone, text } = verdict(view);
+      const subject = subjectName(view.subject, name);
+      const meta = [subject.name, view.timeChecked && `checked ${formatDate(view.timeChecked)}`, `in the ${sources.map(place).join(", ")}`];
+      return h(
+        "li",
+        {},
+        h(
+          "a",
+          { class: "choice", href: shareLink(source) },
+          h("span", { class: `badge tone-${tone}` }, icon(tone, 18)),
+          h(
+            "span",
+            { class: "choice-text" },
+            h("span", { class: "choice-framework" }, view.profile ? `${view.framework.title}, ${view.profile}` : view.framework.title),
+            h("span", { class: "choice-verdict" }, text),
+            h("span", { class: "choice-meta" }, meta.filter(Boolean).join(" · ")),
+          ),
+        ),
+      );
+    }),
+  );
+
+  const lead =
+    found.length === 0
+      ? "No compliance report was found for it."
+      : `${found.length} compliance reports were found for it. Choose the one to open.`;
+  main.replaceChildren(
+    h(
+      "section",
+      { class: "home" },
+      h("p", { class: "home-title" }, h("a", { class: "logo-link", href: "./" }, h("img", { src: "img/policylabs.svg", alt: "PolicyLabs, to the start", width: "490", height: "80" }))),
+      h("h1", { class: "choices-title" }, h("a", { href: repositoryURL(repo), rel: "noopener" }, name)),
+      h("p", { class: "home-lead" }, lead),
+      found.length > 0 ? list : "",
+      h("p", { class: "home-hint" }, `Looked in ${looked(at).join(", and in ")}.`),
+      found.length === 0
+        ? h("p", { class: "home-sample" }, h("a", { href: "./" }, "Name a commit or a release to look somewhere else"))
+        : "",
+    ),
+  );
 }
 
 // loadNames fetches the definition of the framework of a report and
@@ -145,6 +270,7 @@ function showHome() {
     h("div", { class: "home-field" }, input, h("button", { type: "submit", class: "home-open" }, "Open report")),
     h("div", { class: "home-places", role: "radiogroup", "aria-label": "Where the report is kept" }, ...buttons),
     hint,
+    h("p", { class: "home-hint" }, REPOSITORY_HINT),
     error,
   );
   form.addEventListener("submit", (event) => {
@@ -199,12 +325,11 @@ async function fetchNote(source) {
     return found.value;
   }
   if (tries.every((t) => t.reason.message === NOTHING_THERE)) {
-    throw new Error("the commit has no notes in the repository");
+    throw new Error(NO_NOTES);
   }
   throw tries.find((t) => t.reason.message !== NOTHING_THERE).reason;
 }
 
-const NOTHING_THERE = "there is nothing at its address";
 
 async function fetchReport(url) {
   let res;

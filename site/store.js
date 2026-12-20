@@ -50,14 +50,35 @@ export function jsonl(listing) {
 // latestReport returns the compliance report of a listing, as the text of
 // its bundle: the one checked last when there are several, as a subject
 // is checked again every time it changes. It also tells how many there
-// were. It throws when the listing has none.
-export function latestReport(listing) {
-  return latestAmong(bundles(listing));
+// were. Given a framework, by its id, only its reports are looked at: a
+// subject can be checked against several. It throws when the listing has
+// none.
+export function latestReport(listing, framework = "") {
+  return latestAmong(bundles(listing), framework);
 }
 
 // latestAmong does as latestReport, of attestations given as the text of
 // each.
-export function latestAmong(texts) {
+export function latestAmong(texts, framework = "") {
+  const reports = reportsAmong(texts).filter((r) => framework === "" || r.framework === framework);
+  if (reports.length === 0) {
+    throw new Error(
+      framework === "" ? "no compliance report is attested for it" : `no compliance report of the framework ${framework} is attested for it`,
+    );
+  }
+  reports.sort((a, b) => b.checked - a.checked);
+  return { text: reports[0].text, count: reports.length };
+}
+
+// frameworksAmong returns the ids of the frameworks the attestations
+// given have compliance reports of, each once, in the order they come.
+export function frameworksAmong(texts) {
+  return [...new Set(reportsAmong(texts).map((r) => r.framework))];
+}
+
+// reportsAmong returns the compliance reports among attestations given as
+// the text of each, with when each was checked and against what.
+function reportsAmong(texts) {
   const reports = [];
   for (const text of texts) {
     let statement;
@@ -68,12 +89,12 @@ export function latestAmong(texts) {
     }
     if (statement?.predicateType === PREDICATE_TYPE) {
       const checked = Date.parse(statement.predicate?.timeChecked ?? "");
-      reports.push({ text, checked: Number.isNaN(checked) ? 0 : checked });
+      reports.push({
+        text,
+        checked: Number.isNaN(checked) ? 0 : checked,
+        framework: String(statement.predicate?.framework?.id ?? ""),
+      });
     }
   }
-  if (reports.length === 0) {
-    throw new Error("no compliance report is attested for it");
-  }
-  reports.sort((a, b) => b.checked - a.checked);
-  return { text: reports[0].text, count: reports.length };
+  return reports;
 }

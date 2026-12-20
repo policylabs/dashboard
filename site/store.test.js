@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { PREDICATE_TYPE } from "./report.js";
 import { statementOf } from "./signature.js";
-import { bundles, jsonl, latestAmong, latestReport, noteBundles } from "./store.js";
+import { bundles, frameworksAmong, jsonl, latestAmong, latestReport, noteBundles } from "./store.js";
 
 const compressed = readFileSync(
   new URL("../verifier/internal/verify/testdata/workflow.bundle.json.sn", import.meta.url),
@@ -76,4 +76,24 @@ test("noteBundles reads a note a line at a time", () => {
   assert.deepEqual(noteBundles(""), []);
   assert.equal(latestAmong(got).text, report);
   assert.throws(() => latestAmong([first]), /no compliance report/);
+});
+
+test("a subject checked against several frameworks has a latest report of each", () => {
+  const of = (framework, timeChecked) =>
+    JSON.stringify({ predicateType: "https://policylabs.dev/compliance/report/v0", predicate: { framework: { id: framework }, timeChecked } });
+  const texts = [
+    of("OSPS", "2026-12-01T10:00:00Z"),
+    of("SLSA", "2026-12-03T10:00:00Z"),
+    "not json",
+    of("OSPS", "2026-12-02T10:00:00Z"),
+  ];
+
+  assert.deepEqual(frameworksAmong(texts), ["OSPS", "SLSA"]);
+  assert.deepEqual(frameworksAmong(["not json"]), []);
+
+  // With no framework named, the one checked last of them all
+  assert.deepEqual(latestAmong(texts), { text: texts[1], count: 3 });
+  assert.deepEqual(latestAmong(texts, "OSPS"), { text: texts[3], count: 2 });
+  assert.deepEqual(latestAmong(texts, "SLSA"), { text: texts[1], count: 1 });
+  assert.throws(() => latestAmong(texts, "NIST"), /no compliance report of the framework NIST/);
 });

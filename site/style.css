@@ -310,6 +310,80 @@ svg path {
   font-size: 14px;
 }
 
+/* The reports found for a repository, to choose one */
+
+.choices-title {
+  font-family: var(--display);
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+
+.choices-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.choices-title a:hover {
+  text-decoration: underline;
+}
+
+.choices {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 1px solid #cfcbc1;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 5%);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.choice:hover {
+  border-color: var(--ink);
+}
+
+.choice .badge {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.choice-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choice-framework {
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.choice-verdict {
+  color: var(--muted);
+}
+
+.choice-meta {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.choice:focus-visible,
 .home-open:focus-visible,
 .home-place:focus-visible,
 .logo-link:focus-visible {

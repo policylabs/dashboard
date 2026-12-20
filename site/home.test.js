@@ -65,17 +65,35 @@ test("what names nothing says what to type", () => {
     ["note", "", /Type a repository/],
     ["note", "   ", /Type a repository/],
     ["note", "widget", /owner\/repo/],
-    ["note", "acme/widget", /full hash/],
     ["note", "acme/widget@main", /full hash/],
     ["note", `acme/widget@${sha.slice(0, 7)}`, /full hash/],
     ["note", `acme/../widget@${sha}`, /owner\/repo/],
     ["note", `https://gitlab.com/acme/widget@${sha}`, /owner\/repo/],
     ["attestation", "acme/widget@v1.2.3", /full hash, or a file/],
-    ["release", "acme/widget", /Name the release/],
     ["release", "acme/widget@v1 beta", /Name the release/],
     ["release", "acme/widget@../v1", /Name the release/],
     ["elsewhere", `acme/widget@${sha}`, /Choose where/],
   ]) {
     assert.throws(() => reference(kind, typed), message, `${kind}: ${typed}`);
   }
+});
+
+test("a repository alone is looked up in every place, whichever is chosen", () => {
+  const repo = { kind: "repo", owner: "acme", repo: "widget" };
+
+  for (const typed of [
+    "acme/widget",
+    "  acme/widget  ",
+    "github.com/acme/widget",
+    "https://github.com/acme/widget",
+    "https://github.com/acme/widget/",
+    "https://www.github.com/acme/widget.git",
+    "https://github.com/acme/widget?tab=readme#top",
+  ]) {
+    for (const { kind } of PLACES) {
+      assert.deepEqual(reference(kind, typed), repo, `${kind}: ${typed}`);
+    }
+  }
+  assert.throws(() => reference("note", "acme"), /owner\/repo/);
+  assert.throws(() => reference("note", "https://gitlab.com/acme/widget"), /owner\/repo/);
 });
