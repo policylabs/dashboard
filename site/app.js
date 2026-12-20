@@ -16,6 +16,7 @@ import { describe, statementOf } from "./signature.js";
 import { downloadURL, evidenceURL, fetchURL, label, lookupURL, noteURLs, parse, query, repository, repositoryURL, resultsURL } from "./source.js";
 import { bundles, frameworksAmong, jsonl, latestAmong, noteBundles } from "./store.js";
 import { frameworkNames, verify } from "./verifier.js";
+import { PROPOSAL, proposeURL } from "./workflow.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const ICONS = {
@@ -154,7 +155,8 @@ async function findReports(repo) {
 }
 
 // showChoices shows the reports found for a repository for the reader to
-// open one, or that none was found and where they were looked for.
+// open one, or that none was found and where they were looked for. A
+// repository with none is offered the workflow that writes them.
 function showChoices(repo, at, found) {
   document.body.classList.add("at-home");
   const name = repository(repo);
@@ -199,10 +201,30 @@ function showChoices(repo, at, found) {
       h("p", { class: "home-lead" }, lead),
       found.length > 0 ? list : "",
       h("p", { class: "home-hint" }, `Looked in ${looked(at).join(", and in ")}.`),
+      found.length === 0 ? proposal(repo, at) : "",
       found.length === 0
         ? h("p", { class: "home-sample" }, h("a", { href: "./" }, "Name a commit or a release to look somewhere else"))
         : "",
     ),
+  );
+}
+
+// proposal offers the workflow that writes the reports to a repository
+// that has none: a link to GitHub's editor with the workflow written in.
+// It is empty when the default branch of the repository is not known, as
+// the link is to a new file in it.
+function proposal(repo, at) {
+  const url = proposeURL(repo, at?.branch);
+  if (url === "") {
+    return "";
+  }
+  return h(
+    "section",
+    { class: "propose" },
+    h("h2", { class: "propose-title" }, PROPOSAL.title),
+    h("p", {}, PROPOSAL.lead),
+    h("p", {}, h("a", { class: "home-open propose-open", href: url, rel: "noopener" }, PROPOSAL.action)),
+    h("p", { class: "propose-hint" }, PROPOSAL.hint),
   );
 }
 

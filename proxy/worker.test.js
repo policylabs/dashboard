@@ -208,26 +208,35 @@ test("methods and unknown routes", async () => {
 
 const HEAD = "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d";
 
-// repoUpstream answers as GitHub's API does for the head of a repository
-// and for its latest release.
-function repoUpstream({ head = new Response(`${HEAD}\n`), release = Response.json({ tag_name: "v1.2.3" }) } = {}) {
-  return ({ url }) => (url.endsWith("/commits/HEAD") ? head : release);
+// repoUpstream answers as GitHub's API does for a repository, for the
+// head of its default branch and for its latest release.
+function repoUpstream({
+  info = Response.json({ default_branch: "main" }),
+  head = new Response(`${HEAD}\n`),
+  release = Response.json({ tag_name: "v1.2.3" }),
+} = {}) {
+  return ({ url }) => {
+    if (url.endsWith("/commits/HEAD")) return head;
+    if (url.endsWith("/releases/latest")) return release;
+    return info;
+  };
 }
 
-test("repo: tells the head commit and the latest release", async () => {
+test("repo: tells the default branch, the head commit and the latest release", async () => {
   const calls = stubFetch(repoUpstream());
 
   const res = await get("/repo/acme/widget", { env: { GITHUB_TOKEN: "s3cret" } });
 
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { head: HEAD, release: "v1.2.3" });
+  assert.deepEqual(await res.json(), { branch: "main", head: HEAD, release: "v1.2.3" });
   assert.equal(res.headers.get("Cache-Control"), "public, max-age=60");
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*");
   assert.deepEqual(calls.map((c) => c.url).sort(), [
+    "https://api.github.com/repos/acme/widget",
     "https://api.github.com/repos/acme/widget/commits/HEAD",
     "https://api.github.com/repos/acme/widget/releases/latest",
   ]);
-  // The hash alone is asked for, and both requests carry the token
+  // The hash alone is asked for, and every request carries the token
   const head = calls.find((c) => c.url.endsWith("/commits/HEAD"));
   assert.equal(head.headers.get("Accept"), "application/vnd.github.sha");
   assert.ok(calls.every((c) => c.headers.get("Authorization") === "Bearer s3cret"));
@@ -235,15 +244,20 @@ test("repo: tells the head commit and the latest release", async () => {
 
 test("repo: a repository with no release, or with no commits, has none", async () => {
   stubFetch(repoUpstream({ release: new Response("", { status: 404 }) }));
-  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { head: HEAD, release: null });
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { branch: "main", head: HEAD, release: null });
 
+  // An empty repository still has a default branch
   stubFetch(repoUpstream({ head: new Response("", { status: 409 }), release: new Response("", { status: 404 }) }));
-  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { head: null, release: null });
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { branch: "main", head: null, release: null });
 });
 
 test("repo: no such repository is not found, other failures are upstream's", async () => {
-  stubFetch(repoUpstream({ head: new Response("", { status: 404 }), release: new Response("", { status: 404 }) }));
+  const gone = () => new Response("", { status: 404 });
+  stubFetch(repoUpstream({ info: gone(), head: gone(), release: gone() }));
   assert.equal((await get("/repo/acme/nope")).status, 404);
+
+  stubFetch(repoUpstream({ info: new Response("", { status: 403 }) }));
+  assert.equal((await get("/repo/acme/widget")).status, 502);
 
   stubFetch(repoUpstream({ head: new Response("", { status: 403 }) }));
   assert.equal((await get("/repo/acme/widget")).status, 502);
@@ -258,7 +272,17 @@ test("repo: what upstream says is checked before it is passed on", async () => {
 
   // A tag that could not be a path of the release route is left out
   stubFetch(repoUpstream({ release: Response.json({ tag_name: "../etc" }) }));
-  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { head: HEAD, release: null });
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { branch: "main", head: HEAD, release: null });
+
+  // So is a branch whose name could not be part of an address, or none
+  stubFetch(repoUpstream({ info: Response.json({ default_branch: "a b?c" }) }));
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { branch: null, head: HEAD, release: "v1.2.3" });
+  stubFetch(repoUpstream({ info: Response.json({}) }));
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { branch: null, head: HEAD, release: "v1.2.3" });
+
+  // A branch may have slashes in its name
+  stubFetch(repoUpstream({ info: Response.json({ default_branch: "release/1.x" }) }));
+  assert.equal((await (await get("/repo/acme/widget")).json()).branch, "release/1.x");
 });
 
 test("repo: refuses bad names and repositories not allowed, without calling upstream", async () => {
