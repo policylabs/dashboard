@@ -205,3 +205,67 @@ test("methods and unknown routes", async () => {
   assert.equal((await get("/attestations/acme/widget")).status, 404);
   assert.equal(calls.length, 0);
 });
+
+const HEAD = "5d0c1f2e3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d";
+
+// repoUpstream answers as GitHub's API does for the head of a repository
+// and for its latest release.
+function repoUpstream({ head = new Response(`${HEAD}\n`), release = Response.json({ tag_name: "v1.2.3" }) } = {}) {
+  return ({ url }) => (url.endsWith("/commits/HEAD") ? head : release);
+}
+
+test("repo: tells the head commit and the latest release", async () => {
+  const calls = stubFetch(repoUpstream());
+
+  const res = await get("/repo/acme/widget", { env: { GITHUB_TOKEN: "s3cret" } });
+
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { head: HEAD, release: "v1.2.3" });
+  assert.equal(res.headers.get("Cache-Control"), "public, max-age=60");
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.deepEqual(calls.map((c) => c.url).sort(), [
+    "https://api.github.com/repos/acme/widget/commits/HEAD",
+    "https://api.github.com/repos/acme/widget/releases/latest",
+  ]);
+  // The hash alone is asked for, and both requests carry the token
+  const head = calls.find((c) => c.url.endsWith("/commits/HEAD"));
+  assert.equal(head.headers.get("Accept"), "application/vnd.github.sha");
+  assert.ok(calls.every((c) => c.headers.get("Authorization") === "Bearer s3cret"));
+});
+
+test("repo: a repository with no release, or with no commits, has none", async () => {
+  stubFetch(repoUpstream({ release: new Response("", { status: 404 }) }));
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { head: HEAD, release: null });
+
+  stubFetch(repoUpstream({ head: new Response("", { status: 409 }), release: new Response("", { status: 404 }) }));
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { head: null, release: null });
+});
+
+test("repo: no such repository is not found, other failures are upstream's", async () => {
+  stubFetch(repoUpstream({ head: new Response("", { status: 404 }), release: new Response("", { status: 404 }) }));
+  assert.equal((await get("/repo/acme/nope")).status, 404);
+
+  stubFetch(repoUpstream({ head: new Response("", { status: 403 }) }));
+  assert.equal((await get("/repo/acme/widget")).status, 502);
+
+  stubFetch(repoUpstream({ release: new Response("", { status: 500 }) }));
+  assert.equal((await get("/repo/acme/widget")).status, 502);
+});
+
+test("repo: what upstream says is checked before it is passed on", async () => {
+  stubFetch(repoUpstream({ head: new Response("<html>not a hash</html>") }));
+  assert.equal((await get("/repo/acme/widget")).status, 502);
+
+  // A tag that could not be a path of the release route is left out
+  stubFetch(repoUpstream({ release: Response.json({ tag_name: "../etc" }) }));
+  assert.deepEqual(await (await get("/repo/acme/widget")).json(), { head: HEAD, release: null });
+});
+
+test("repo: refuses bad names and repositories not allowed, without calling upstream", async () => {
+  const calls = stubFetch(repoUpstream());
+
+  assert.equal((await get("/repo/acme/wid%20get")).status, 400);
+  assert.equal((await get("/repo/acme/widget/extra")).status, 404);
+  assert.equal((await get("/repo/acme/widget", { env: { ALLOWED_REPOS: "other/*" } })).status, 403);
+  assert.equal(calls.length, 0);
+});
