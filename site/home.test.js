@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { DEFAULT_ASSET, PLACES, reference } from "./home.js";
+import { DEFAULT_ASSET, PLACES, REPOSITORY, reference } from "./home.js";
 
 const sha = "9f3c2ab41d7e5a60b8c1f2e3d4a5b6c7d8e9f0a1";
 
@@ -73,6 +73,10 @@ test("what names nothing says what to type", () => {
     ["release", "acme/widget@v1 beta", /Name the release/],
     ["release", "acme/widget@../v1", /Name the release/],
     ["elsewhere", `acme/widget@${sha}`, /Choose where/],
+    // More than a repository needs a place to look in
+    [null, `acme/widget@${sha}`, /Choose where the report is kept, or type only the repository/],
+    [null, "acme/widget@v1.2.3", /Choose where/],
+    [null, "", /Type a repository/],
   ]) {
     assert.throws(() => reference(kind, typed), message, `${kind}: ${typed}`);
   }
@@ -94,6 +98,11 @@ test("a repository alone is looked up in every place, whichever is chosen", () =
       assert.deepEqual(reference(kind, typed), repo, `${kind}: ${typed}`);
     }
   }
+  // With no place chosen, which is how the page starts
+  assert.deepEqual(reference(null, "https://github.com/acme/widget"), repo);
+  assert.deepEqual(reference("", "acme/widget"), repo);
+  assert.ok(REPOSITORY.placeholder && REPOSITORY.hint);
+
   assert.throws(() => reference("note", "acme"), /owner\/repo/);
   assert.throws(() => reference("note", "https://gitlab.com/acme/widget"), /owner\/repo/);
 });

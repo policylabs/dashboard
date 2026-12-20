@@ -283,7 +283,7 @@ svg path {
   cursor: pointer;
 }
 
-.home-place[aria-checked="true"] {
+.home-place[aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);
   color: #fff;

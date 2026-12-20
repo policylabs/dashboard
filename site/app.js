@@ -10,7 +10,7 @@
 import { TONES, about, groupNote, named, subjectName, summarize, tally, verdict } from "./report.js";
 import { PROXY_URL } from "./config.js";
 import { candidates, choices, looked, place } from "./discover.js";
-import { PLACES, REPOSITORY_HINT, reference } from "./home.js";
+import { PLACES, REPOSITORY, reference } from "./home.js";
 import { adviceFor, guidance, todo } from "./results.js";
 import { describe, statementOf } from "./signature.js";
 import { downloadURL, evidenceURL, fetchURL, label, lookupURL, noteURLs, parse, query, repository, repositoryURL, resultsURL } from "./source.js";
@@ -229,38 +229,43 @@ function showNames(view, changed) {
   }
 }
 
-// showHome shows the page that asks which report to open: where it is
-// kept, and what names it there.
+// showHome shows the page that asks which report to open. It starts
+// asking for a repository alone, whose reports are looked up. Choosing a
+// place asks for what names a report there; choosing it again goes back
+// to the repository.
 function showHome() {
   document.body.classList.add("at-home");
   document.title = "Compliance reports · PolicyLabs";
 
-  let place = PLACES[0];
+  // The place chosen, null when none is: the page then takes a repository.
+  let place = null;
   const input = h("input", {
     type: "text",
     class: "home-input mono",
     autocomplete: "off",
     autocapitalize: "off",
     spellcheck: "false",
-    "aria-label": "The repository and what to look at in it",
+    "aria-label": "The repository, or the repository and what to look at in it",
     "aria-describedby": "home-hint home-error",
   });
   const hint = h("p", { id: "home-hint", class: "home-hint" });
   const error = h("p", { id: "home-error", class: "home-error", role: "alert" });
 
   const buttons = PLACES.map((p) => {
-    const button = h("button", { type: "button", role: "radio", class: "home-place" }, p.label);
+    // A toggle and not a radio: the one chosen can be let go of.
+    const button = h("button", { type: "button", class: "home-place", "aria-pressed": "false" }, p.label);
     button.addEventListener("click", () => {
-      choose(p);
+      choose(place === p ? null : p);
       input.focus();
     });
     return button;
   });
   const choose = (chosen) => {
     place = chosen;
-    buttons.forEach((button, i) => button.setAttribute("aria-checked", String(PLACES[i] === chosen)));
-    input.placeholder = chosen.placeholder;
-    hint.textContent = chosen.hint;
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(PLACES[i] === chosen)));
+    const asked = chosen ?? REPOSITORY;
+    input.placeholder = asked.placeholder;
+    hint.textContent = asked.hint;
     error.textContent = "";
   };
 
@@ -268,15 +273,14 @@ function showHome() {
     "form",
     { class: "home-form", novalidate: "" },
     h("div", { class: "home-field" }, input, h("button", { type: "submit", class: "home-open" }, "Open report")),
-    h("div", { class: "home-places", role: "radiogroup", "aria-label": "Where the report is kept" }, ...buttons),
+    h("div", { class: "home-places", role: "group", "aria-label": "Where the report is kept, to name one there" }, ...buttons),
     hint,
-    h("p", { class: "home-hint" }, REPOSITORY_HINT),
     error,
   );
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     try {
-      location.assign(shareLink(reference(place.kind, input.value)));
+      location.assign(shareLink(reference(place?.kind, input.value)));
     } catch (err) {
       error.textContent = err.message;
       input.focus();
