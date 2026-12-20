@@ -23,6 +23,15 @@ const REUSABLE = "policylabs/actions/.github/workflows/osps-baseline.yaml";
 export const REUSABLE_REF = "eba8fb2bbc327c2d00c9e10a98a30b32880a21d6";
 const REUSABLE_VERSION = "main";
 
+// PROPOSAL is what the page says to offer the workflow to a repository
+// it found no report for.
+export const PROPOSAL = {
+  title: "Start reporting",
+  lead: "A workflow checks the repository against the OSPS Baseline at every push to its default branch and keeps the signed report in its attestation store, for this page to show.",
+  action: "Add the workflow on GitHub",
+  hint: "GitHub opens its editor with the workflow written in, for you to commit as a pull request. This page changes nothing in the repository.",
+};
+
 const NAME = /^[\w.-]+$/;
 const REF_SEGMENT = /^[\w.+~@-]+$/;
 
