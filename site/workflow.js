@@ -20,7 +20,7 @@ export const WORKFLOW_PATH = ".github/workflows/compliance.yaml";
 // workflow. The version is the comment after the commit, which is what
 // dependabot reads to move both to the next release.
 const REUSABLE = "policylabs/actions/.github/workflows/osps-baseline.yaml";
-export const REUSABLE_REF = "eba8fb2bbc327c2d00c9e10a98a30b32880a21d6";
+export const REUSABLE_REF = "fc2268c388d1065e742b043ffb917d3de7ae8bf4";
 const REUSABLE_VERSION = "main";
 
 // PROPOSAL is what the page says to offer the workflow to a repository
@@ -70,12 +70,7 @@ jobs:
       id-token: write     # To sign the attestations keyless
       attestations: write # To push the results and the report to the attestation store
       contents: read
-      actions: read       # Asked for by the workflow, to read other workflow runs
     uses: ${REUSABLE}@${REUSABLE_REF} # ${REUSABLE_VERSION}
-    with:
-      # The name of the workflow that computes the SLSA source provenance
-      # of the repository, when it has one
-      slsa-source-workflow: ''
 `;
 }
 

@@ -17,12 +17,14 @@ test("workflow: runs at every push to the default branch", () => {
   assert.ok(text.endsWith("\n"));
   // It asks for what the reusable workflow needs and for nothing at the top
   assert.match(text, /\npermissions: \{\}\n/);
-  for (const permission of ["id-token: write", "attestations: write", "contents: read", "actions: read"]) {
+  for (const permission of ["id-token: write", "attestations: write", "contents: read"]) {
     assert.ok(text.includes(`      ${permission}`), permission);
   }
   assert.ok(
     text.includes(`    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@${REUSABLE_REF} # main\n`),
   );
+  // And says nothing of how: the workflow called has its defaults
+  assert.doesNotMatch(text, /\n    with:/);
   assert.doesNotMatch(text, /\t| +\n/);
 });
 

@@ -22,9 +22,6 @@ jobs:
       id-token: write     # To sign the attestations keyless
       attestations: write # To push the results and the report to the attestation store
       contents: read
-      actions: read       # Asked for by the workflow, to read other workflow runs
-    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@eba8fb2bbc327c2d00c9e10a98a30b32880a21d6 # main
+    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@fc2268c388d1065e742b043ffb917d3de7ae8bf4 # main
     with:
       branch: main
-      # The repository has no workflow computing its SLSA source provenance
-      slsa-source-workflow: ''
