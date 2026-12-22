@@ -20,7 +20,7 @@ export const WORKFLOW_PATH = ".github/workflows/compliance.yaml";
 // workflow. The version is the comment after the commit, which is what
 // dependabot reads to move both to the next release.
 const REUSABLE = "policylabs/actions/.github/workflows/osps-baseline.yaml";
-export const REUSABLE_REF = "31bc23b8b577309e8a338b487c2d8e76b393af5f";
+export const REUSABLE_REF = "75c763be49e1166710616aff6749c10537e60917";
 const REUSABLE_VERSION = "main";
 
 // PROPOSAL is what the page says to offer the workflow to a repository

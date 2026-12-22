@@ -22,6 +22,6 @@ jobs:
       id-token: write     # To sign the attestations keyless
       attestations: write # To push the results and the report to the attestation store
       contents: read
-    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@31bc23b8b577309e8a338b487c2d8e76b393af5f # main
+    uses: policylabs/actions/.github/workflows/osps-baseline.yaml@75c763be49e1166710616aff6749c10537e60917 # main
     with:
       branch: main
